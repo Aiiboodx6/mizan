@@ -145,8 +145,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box
 .sh-top h2{font-size:22px;margin-inline-end:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sh-top select{width:auto;font-weight:600}
 .x{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);font-size:24px;line-height:1}
-.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-radius:14px;padding:4px;gap:4px;margin-bottom:14px}
-.seg button{border:0;background:none;border-radius:10px;min-height:42px;font-weight:600;font-size:15px;color:var(--mut)}
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-radius:14px;padding:4px;gap:4px;margin-bottom:14px}
+.seg button{border:0;background:none;border-radius:10px;min-height:42px;font-weight:600;font-size:14px;padding:0 2px;color:var(--mut)}
 .seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .pane{display:grid;gap:12px}
 .res{display:grid}
@@ -188,6 +188,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box
 .toast span{flex:1}.toast button{border:0;background:none;color:var(--acc);font-weight:700;min-height:40px}
 .small{font-size:13px;color:var(--mut)}
 [hidden]{display:none!important}
+.scan{position:relative;border-radius:18px;overflow:hidden;background:#0b1d21;min-height:220px}
+.scan video{width:100%!important;display:block}
+#reader{width:100%}#reader img{display:none}
+.mx{grid-column:2/-1}.mx summary{cursor:pointer;color:var(--acc2);font-size:13px;min-height:32px;display:flex;align-items:center}
+.f4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:4px}
+.f4 label{font-size:12px}.f4 input{padding:6px;min-height:40px;text-align:center}
+.prod{display:grid;gap:4px}.prod b{font-size:18px}
 @media(max-width:860px){.grid,.pgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){
  .dial{grid-template-columns:minmax(0,1fr);padding-bottom:32px}.ringbox{width:min(78vw,270px)}
@@ -276,7 +283,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box
     <div class="f3"><label>العمر<input id="pAge" type="number" inputmode="numeric" min="12" max="100"></label><label>الطول (سم)<input id="pH" type="number" inputmode="numeric" min="100" max="230"></label><label>الوزن (كغ)<input id="pW" type="number" inputmode="decimal" step="0.1" min="30" max="300"></label></div>
     <label>مستوى النشاط<select id="pAct"><option value="1.2">قليل الحركة (عمل مكتبي)</option><option value="1.375">نشاط خفيف (رياضة 1–3 أيام)</option><option value="1.55">نشاط متوسط (3–5 أيام)</option><option value="1.725">نشاط عالٍ (6–7 أيام)</option><option value="1.9">رياضي جدًا أو عمل بدني</option></select></label>
     <label>الهدف<select id="pGoal"><option value="-750">نزول سريع (~0.75 كغ أسبوعيًا)</option><option value="-500">نزول وزن (~0.5 كغ أسبوعيًا)</option><option value="-250">نزول خفيف (~0.25 كغ أسبوعيًا)</option><option value="0">المحافظة على الوزن</option><option value="250">زيادة خفيفة (عضل)</option><option value="500">زيادة وزن (~0.5 كغ أسبوعيًا)</option></select></label>
-    <label>توزيع العناصر<select id="pSplit"><option value="bal">متوازن: بروتين 30٪ · كارب 40٪ · دهون 30٪</option><option value="hp">عالي البروتين: 40٪ · 30٪ · 30٪</option><option value="lc">قليل الكارب: 35٪ · 20٪ · 45٪</option></select></label>
+    <label>توزيع العناصر<select id="pSplit"><option value="bal">متوازن: بروتين 30٪ · كارب 40٪ · دهون 30٪</option><option value="hp">عالي البروتين: 40٪ · 30٪ · 30٪</option><option value="lc">قليل الكارب: 35٪ · 20٪ · 45٪</option><option value="cu">مخصص: أحدد الجرامات بنفسي</option></select></label>
+    <div class="f3" id="cuBox" hidden><label>بروتين (غ/يوم)<input id="pMp" type="number" inputmode="numeric" min="0"></label><label>كارب (غ/يوم)<input id="pMc" type="number" inputmode="numeric" min="0"></label><label>دهون (غ/يوم)<input id="pMf" type="number" inputmode="numeric" min="0"></label></div>
     <div class="f2"><label>هدف مخصص (اختياري)<input id="pCustom" type="number" inputmode="numeric" min="0" placeholder="اتركه فارغًا"></label><label>أكواب الماء<input id="pWater" type="number" inputmode="numeric" min="1" max="20"></label></div>
     <button class="btn">حفظ الهدف</button>
    </form>
@@ -288,9 +296,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box
     </div>
     <div class="card form"><h3 style="font-size:19px">التحليل بالذكاء الاصطناعي</h3>
      <p class="small" id="keyTxt" style="margin:0"></p>
-     <label>مفتاح API من Anthropic<input id="keyIn" type="password" autocomplete="off" placeholder="sk-ant-..." dir="ltr"></label>
+     <label>مفتاح API (Gemini المجاني أو Anthropic)<input id="keyIn" type="password" autocomplete="off" placeholder="AIza... أو sk-ant-..." dir="ltr"></label>
      <div class="f2"><button class="btn" id="keySave" type="button">حفظ المفتاح</button><button class="btn ghost" id="keyDel" type="button">حذف المفتاح</button></div>
-     <p class="small" style="margin:0">اختياري. يُحفظ المفتاح على هذا الجهاز فقط ويُرسل إلى Anthropic مباشرة. تحصل عليه من <a href="https://platform.claude.com" target="_blank" rel="noopener">platform.claude.com</a> وتدفع حسب الاستخدام (تقريبًا أقل من ربع ريال للصورة). بدونه يعمل البحث والإضافة اليدوية كاملة.</p>
+     <p class="small" style="margin:0"><b>مجانًا:</b> مفتاح Gemini من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> بحساب Google (له حد يومي مجاني). <b>أو مدفوع:</b> مفتاح Anthropic من <a href="https://platform.claude.com" target="_blank" rel="noopener">platform.claude.com</a>. يُحفظ المفتاح على هذا الجهاز فقط. بدونه يعمل البحث والباركود والإضافة اليدوية.</p>
     </div>
    </div>
   </div>
@@ -309,7 +317,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box
 <div class="scrim" id="scrim" hidden></div>
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="إضافة طعام" hidden>
  <div class="sh-top"><h2>إضافة إلى <select id="mealSel" aria-label="الوجبة"></select></h2><button class="x" data-close aria-label="إغلاق">×</button></div>
- <div class="seg" id="seg"><button data-t="search">بحث</button><button data-t="photo">تصوير</button><button data-t="text">وصف</button><button data-t="manual">يدوي</button></div>
+ <div class="seg" id="seg"><button data-t="search">بحث</button><button data-t="photo">تصوير</button><button data-t="text">وصف</button><button data-t="bar">باركود</button><button data-t="manual">يدوي</button></div>
  <div class="pane" id="p-search">
   <input id="q" type="search" placeholder="ابحث: كبسة، بيض، تمر، شاورما…" autocomplete="off">
   <div class="res" id="res"></div>
@@ -333,6 +341,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box
   <textarea id="desc" placeholder="مثال: صحن كبسة دجاج متوسط مع سلطة خضراء وكوب لبن"></textarea>
   <button class="btn" id="goText">احسب السعرات</button>
   <div id="ai2"></div>
+ </div>
+ <div class="pane" id="p-bar" hidden>
+  <p class="small" style="margin:0">للمنتجات المغلّفة: وجّه الكاميرا على الباركود، أو صوّره، أو اكتب رقمه. القيم من قاعدة Open Food Facts المجانية.</p>
+  <div class="scan" id="scanBox" hidden><div id="reader"></div></div>
+  <div class="pick"><button class="btn" type="button" id="scanGo" style="min-height:50px">افتح الكاميرا</button><label><input type="file" accept="image/*" id="barImg">صورة الباركود</label></div>
+  <form id="barForm" class="f2" style="grid-template-columns:minmax(0,1fr) auto"><input id="barNum" inputmode="numeric" pattern="[0-9]*" placeholder="أو اكتب رقم الباركود" dir="ltr"><button class="btn" style="width:auto">ابحث</button></form>
+  <div id="barOut"></div>
  </div>
  <form class="pane" id="p-manual" hidden>
   <label>اسم الطعام<input id="mName" placeholder="مثلاً: سلطة البيت" required></label>
@@ -418,6 +433,7 @@ function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('�
 /* ---------- calculations ---------- */
 function targets(p=S.p){
  const bmr=10*p.w+6.25*p.h-5*p.age+(p.sex==='m'?5:-161),tdee=bmr*p.act;
+ if(p.split==='cu'&&(p.mp||p.mc||p.mf)){const mk=4*(p.mp||0)+4*(p.mc||0)+9*(p.mf||0);return{bmr,tdee,kcal:p.custom>0?p.custom:mk,p:p.mp||0,c:p.mc||0,f:p.mf||0,mk}}
  const kcal=p.custom>0?p.custom:Math.max(p.sex==='m'?1500:1200,tdee+ +p.goal);const sp=SPL[p.split]||SPL.bal;
  return{bmr,tdee,kcal,p:kcal*sp[0]/4,c:kcal*sp[1]/4,f:kcal*sp[2]/9};
 }
@@ -465,13 +481,13 @@ function drawW(){
 const wro=new ResizeObserver(drawW);wro.observe($('#wfig'));
 function fillProfile(){
  const p=S.p;$$('[name=sex]').forEach(r=>r.checked=r.value===p.sex);
- $('#pAge').value=p.age;$('#pH').value=p.h;$('#pW').value=p.w;$('#pAct').value=String(p.act);$('#pGoal').value=String(p.goal);$('#pSplit').value=p.split;$('#pCustom').value=p.custom||'';$('#pWater').value=p.water;
+ $('#pAge').value=p.age;$('#pH').value=p.h;$('#pW').value=p.w;$('#pAct').value=String(p.act);$('#pGoal').value=String(p.goal);$('#pSplit').value=p.split;$('#pCustom').value=p.custom||'';$('#pWater').value=p.water;$('#pMp').value=p.mp||'';$('#pMc').value=p.mc||'';$('#pMf').value=p.mf||'';$('#cuBox').hidden=p.split!=='cu';
  calcProfile();
 }
-function readProfile(){return{...S.p,sex:($$('[name=sex]').find(r=>r.checked)||{}).value||'m',age:num($('#pAge').value)||30,h:num($('#pH').value)||170,w:num($('#pW').value)||70,act:num($('#pAct').value),goal:num($('#pGoal').value),split:$('#pSplit').value,custom:num($('#pCustom').value),water:Math.min(20,Math.max(1,Math.round(num($('#pWater').value)||8)))}}
+function readProfile(){return{...S.p,sex:($$('[name=sex]').find(r=>r.checked)||{}).value||'m',age:num($('#pAge').value)||30,h:num($('#pH').value)||170,w:num($('#pW').value)||70,act:num($('#pAct').value),goal:num($('#pGoal').value),split:$('#pSplit').value,custom:num($('#pCustom').value),mp:num($('#pMp').value),mc:num($('#pMc').value),mf:num($('#pMf').value),water:Math.min(20,Math.max(1,Math.round(num($('#pWater').value)||8)))}}
 function calcProfile(){
  const p=readProfile(),T=targets(p),bmi=p.w/((p.h/100)**2);
- $('#pRes').innerHTML=`<p>هدفك اليومي</p><div class="big">${fmt(T.kcal)} <span style="font-size:20px">سعرة</span></div><p>الحرق الأساسي ${fmt(T.bmr)} · احتياج الثبات ${fmt(T.tdee)} · مؤشر الكتلة ${r1(bmi)}</p><div class="kv"><div><span>بروتين</span><b>${fmt(T.p)} غ</b></div><div><span>كارب</span><b>${fmt(T.c)} غ</b></div><div><span>دهون</span><b>${fmt(T.f)} غ</b></div></div>`;
+ $('#pRes').innerHTML=`<p>هدفك اليومي</p><div class="big">${fmt(T.kcal)} <span style="font-size:20px">سعرة</span></div><p>الحرق الأساسي ${fmt(T.bmr)} · احتياج الثبات ${fmt(T.tdee)} · مؤشر الكتلة ${r1(bmi)}</p><div class="kv"><div><span>بروتين</span><b>${fmt(T.p)} غ</b></div><div><span>كارب</span><b>${fmt(T.c)} غ</b></div><div><span>دهون</span><b>${fmt(T.f)} غ</b></div></div>${T.mk&&p.custom>0&&Math.abs(T.mk-p.custom)>50?`<p>تنبيه: الجرامات التي حددتها تساوي ${fmt(T.mk)} سعرة، وهدفك المخصص ${fmt(p.custom)}.</p>`:''}`;
 }
 function render(){if(view==='today')renderToday();else if(view==='history')renderHistory();else fillProfile()}
 function go(v){view=v;$$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);$$('.tab[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===v));render();scrollTo({top:0})}
@@ -494,8 +510,8 @@ function remember(name){S.recent=[name,...S.recent.filter(n=>n!==name)].slice(0,
 let tab='search',food=null,aiItems={ai1:[],ai2:[]},photo=null;
 $('#mealSel').innerHTML=$('#eMeal').innerHTML=MEALS.map(m=>`<option value="${m.k}">${m.n}</option>`).join('');
 function openSheet(t,meal){$('#mealSel').value=meal||defMeal();$('#scrim').hidden=false;$('#sheet').hidden=false;setTab(t||'search');if(t==='search'||!t)setTimeout(()=>$('#q').focus(),50)}
-function closeSheet(){$('#sheet').hidden=true;$('#edit').hidden=true;$('#scrim').hidden=true}
-function setTab(t){tab=t;$$('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['search','food','photo','text','manual'].forEach(x=>$('#p-'+x).hidden=x!==t);if(t==='search')renderRes();aiAvail()}
+function closeSheet(){stopScan();$('#sheet').hidden=true;$('#edit').hidden=true;$('#scrim').hidden=true}
+function setTab(t){tab=t;$$('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['search','food','photo','text','bar','manual'].forEach(x=>$('#p-'+x).hidden=x!==t);if(t!=='bar')stopScan();if(t==='search')renderRes();aiAvail()}
 const allFoods=()=>[...S.custom.map(r=>[...r,'mine']),...FOODS];
 function renderRes(){
  const q=norm($('#q').value),all=allFoods();let h='';
@@ -506,7 +522,7 @@ function renderRes(){
  $('#res').innerHTML=h;
 }
 $('#q').addEventListener('input',renderRes);
-function openFood(name){food=allFoods().find(r=>r[0]===name);if(!food)return;setTab('food');$('#fName').textContent=food[0];$('#fUnit').innerHTML=`<option value="s">${esc(food[5])} (${fmt(food[6])} غ)</option><option value="g">غرام</option>`;$('#fUnit').value='s';$('#fQty').value=1;calcFood()}
+function openFood(name,row){food=row||allFoods().find(r=>r[0]===name);if(!food)return;setTab('food');$('#fName').textContent=food[0];$('#fUnit').innerHTML=`<option value="s">${esc(food[5])} (${fmt(food[6])} غ)</option><option value="g">غرام</option>`;$('#fUnit').value='s';$('#fQty').value=1;calcFood()}
 function foodVals(){const q=num($('#fQty').value),g=$('#fUnit').value==='s'?q*food[6]:q,k=g/100;return{name:food[0],g,kcal:food[1]*k,p:food[2]*k,c:food[3]*k,f:food[4]*k}}
 const m3=v=>`<div style="border-color:var(--pro)">بروتين<b>${r1(v.p)} غ</b></div><div style="border-color:var(--carb)">كارب<b>${r1(v.c)} غ</b></div><div style="border-color:var(--fat)">دهون<b>${r1(v.f)} غ</b></div>`;
 function calcFood(){const v=foodVals();$('#fK').textContent=fmt(v.kcal);$('#fG').textContent=`(${fmt(v.g)} غ)`;$('#fM').innerHTML=m3(v);$('#fAdd').disabled=!(v.g>0)}
@@ -523,11 +539,78 @@ $('#p-manual').addEventListener('submit',e=>{e.preventDefault();
  addEntries([v],$('#mealSel').value);e.target.reset();
 });
 
+/* ---------- barcode ---------- */
+let scanner=null,scanning=false,libP=null;
+const loadLib=()=>libP||(libP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';sc.onload=res;sc.onerror=()=>{libP=null;rej(new Error('lib'))};document.head.appendChild(sc)}));
+const mkScanner=()=>{const F=Html5QrcodeSupportedFormats;return new Html5Qrcode('reader',{formatsToSupport:[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128],experimentalFeatures:{useBarCodeDetectorIfSupported:true},verbose:false})};
+function stopScan(){if(scanner&&scanning){scanning=false;scanner.stop().catch(()=>{}).finally(()=>{$('#scanBox').hidden=true;$('#scanGo').textContent='افتح الكاميرا'})}}
+$('#scanGo').onclick=async()=>{
+ if(scanning){stopScan();return}
+ const out=$('#barOut');
+ try{await loadLib()}catch(e){out.innerHTML='<p class="err">تعذّر تحميل قارئ الباركود. تحقق من الإنترنت.</p>';return}
+ $('#scanBox').hidden=false;scanner=scanner||mkScanner();
+ try{await scanner.start({facingMode:'environment'},{fps:10,qrbox:(w,h)=>({width:Math.min(w*0.85,320),height:Math.min(h*0.5,160)})},code=>{stopScan();lookup(code)},()=>{});scanning=true;$('#scanGo').textContent='إيقاف الكاميرا'}
+ catch(e){$('#scanBox').hidden=true;out.innerHTML='<p class="err">لم نتمكن من فتح الكاميرا. اسمح للمتصفح باستخدامها، أو استخدم «صورة الباركود».</p>'}
+};
+$('#barImg').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const out=$('#barOut');
+ out.innerHTML='<div class="spin"><i></i><span>نقرأ الباركود…</span></div>';
+ try{await loadLib();stopScan();scanner=scanner||mkScanner();const code=await scanner.scanFile(f,false);lookup(code)}catch(err){out.innerHTML='<p class="err">لم نجد باركود واضح في الصورة. قرّب الكاميرا وصوّره بإضاءة جيدة، أو اكتب الرقم.</p>'}});
+$('#barForm').addEventListener('submit',e=>{e.preventDefault();const c=$('#barNum').value.replace(/\D/g,'');if(c.length>=6)lookup(c);else toast('اكتب رقم الباركود كاملًا')});
+async function lookup(code){
+ code=String(code).replace(/\D/g,'');const out=$('#barOut');$('#barNum').value=code;
+ out.innerHTML='<div class="spin"><i></i><span>نبحث عن المنتج…</span></div>';
+ try{
+  const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name,product_name_ar,product_name_en,brands,nutriments,serving_size,serving_quantity');
+  const j=await r.json();const pr=j&&j.status===1&&j.product;const n=(pr&&pr.nutriments)||{};
+  let k=num(n['energy-kcal_100g']);if(!k&&n['energy_100g'])k=num(n['energy_100g'])/4.184;
+  if(!pr||!k){out.innerHTML=`<p class="note">المنتج ${esc(code)} غير موجود في القاعدة أو بدون قيم غذائية.</p><button class="btn ghost" type="button" id="toLabel">صوّر ملصق القيم الغذائية بدلًا من ذلك</button>`;
+   $('#toLabel').onclick=()=>{setTab('photo');$('#pNote').value='هذه صورة ملصق القيم الغذائية لمنتج مغلّف. اقرأ القيم المطبوعة بدقة واحسب لحصة واحدة.'};return}
+  const name=String(pr.product_name_ar||pr.product_name||pr.product_name_en||'منتج').trim().slice(0,50)+(pr.brands?' — '+String(pr.brands).split(',')[0].trim().slice(0,25):'');
+  const sq=num(pr.serving_quantity);const row=[name,r1(k),r1(num(n.proteins_100g)),r1(num(n.carbohydrates_100g)),r1(num(n.fat_100g)),sq>0?'حصة':'100 غ',sq>0?sq:100];
+  S.custom=[row,...S.custom.filter(x=>x[0]!==name)];save();
+  out.innerHTML='';openFood(name,row);
+ }catch(e){out.innerHTML='<p class="err">تعذّر البحث. تحقق من الإنترنت ثم حاول مرة أخرى.</p>'}
+}
+
 /* ---------- AI: photo + text ---------- */
 const KEY='mizan.key';let apiKey='';try{apiKey=localStorage.getItem(KEY)||''}catch(e){}
 let SDK=null;
 const SCHEMA={type:'object',additionalProperties:false,required:['items','note'],properties:{note:{type:'string'},items:{type:'array',items:{type:'object',additionalProperties:false,required:['name','grams','kcal','protein','carbs','fat','confidence'],properties:{name:{type:'string'},grams:{type:'number'},kcal:{type:'number'},protein:{type:'number'},carbs:{type:'number'},fat:{type:'number'},confidence:{type:'string',enum:['high','medium','low']}}}}}};
 const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
+const GSCHEMA={type:'OBJECT',properties:{items:{type:'ARRAY',items:{type:'OBJECT',properties:{name:{type:'STRING'},grams:{type:'NUMBER'},kcal:{type:'NUMBER'},protein:{type:'NUMBER'},carbs:{type:'NUMBER'},fat:{type:'NUMBER'},confidence:{type:'STRING',enum:['high','medium','low']}},required:['name','grams','kcal','protein','carbs','fat','confidence']}},note:{type:'STRING'}},required:['items','note']};
+const GAPI='https://generativelanguage.googleapis.com/v1beta/';
+async function gModels(){
+ let pinned='';try{pinned=localStorage.getItem('mizan.gm')||''}catch(e){}
+ let names=[];
+ try{const r=await fetch(GAPI+'models?pageSize=200&key='+encodeURIComponent(apiKey));const j=await r.json();
+  if(!r.ok)throw{status:r.status,message:(j.error&&j.error.message)||''};
+  names=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name).filter(n=>/^models\/gemini-\d/.test(n)&&!/(lite|image|tts|audio|live|embed|thinking-exp|robotics|computer)/i.test(n));
+ }catch(e){if(e&&e.status)throw e}
+ const ver=n=>parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[])[1]||0);
+ const rank=n=>(/-pro/.test(n)?100:/-flash/.test(n)?50:0)+ver(n)*2-(/preview|exp/.test(n)?0.5:0);
+ names.sort((a,b)=>rank(b)-rank(a));
+ if(!names.length)names=['models/gemini-2.5-pro','models/gemini-2.5-flash'];
+ if(pinned&&names.includes(pinned))names=[pinned,...names.filter(n=>n!==pinned)];
+ return names.slice(0,6);
+}
+async function callGemini(text,blob){
+ const parts=[];if(blob)parts.push({inline_data:{mime_type:'image/jpeg',data:await b64(blob)}});parts.push({text});
+ const body=JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',responseSchema:GSCHEMA}});
+ let last=null;
+ for(const m of await gModels()){
+  const r=await fetch(GAPI+m+':generateContent?key='+encodeURIComponent(apiKey),{method:'POST',headers:{'Content-Type':'application/json'},body});
+  const j=await r.json().catch(()=>({}));
+  if(r.ok){const c=(j.candidates||[])[0];const t=((c&&c.content&&c.content.parts)||[]).filter(x=>!x.thought&&x.text).map(x=>x.text).join('');
+   if(!t){last={code:'refusal'};continue}
+   try{localStorage.setItem('mizan.gm',m)}catch(e){}
+   return JSON.parse(t)}
+  last={status:r.status,message:(j.error&&j.error.message)||'',gemini:true};
+  if(r.status===400&&/API key|API_KEY/i.test(last.message))throw last;
+  if(r.status===401||r.status===403)throw last;
+ }
+ throw last||{};
+}
+const callAI=(t,b)=>prov()==='gemini'?callGemini(t,b):callClaude(t,b);
 async function callClaude(text,blob){
  if(!SDK){const m=await import('https://esm.sh/@anthropic-ai/sdk');SDK=m.default||m.Anthropic}
  const client=new SDK({apiKey,dangerouslyAllowBrowser:true});
@@ -547,22 +630,25 @@ Rules:
 - List every distinct food and drink separately (rice, meat, salad, sauce, bread, drink...). Count pieces when countable.
 - Estimate the edible cooked weight in grams of each item from visual cues: a dinner plate is ~26 cm, a spoon ~15 cm, a cup ~240 ml, hands and cutlery for scale. If described in text, use typical restaurant portions in Saudi Arabia unless sizes are stated.
 - Include hidden calories: cooking oil, ghee, butter, dressings and sugar in drinks, as part of the item or as their own item when significant.
-- Use standard food composition data (USDA / regional tables). Ensure kcal ≈ 4*protein + 4*carbs + 9*fat.
+- Work step by step internally: identify each item, estimate its volume or area relative to the plate and its depth, convert to grams with a realistic density, then compute nutrients from per-100 g values. Prefer the reference table below when an item matches; otherwise use USDA / regional food composition data.
+- If the photo shows a nutrition facts label or packaging, read the printed values exactly and scale them to the portion.
+- Ensure kcal ≈ 4*protein + 4*carbs + 9*fat for every item. Round grams to the nearest 5.
 - Names must be short Arabic food names.
 Reply with JSON only, no prose: {"items":[{"name":"string","grams":number,"kcal":number,"protein":number,"carbs":number,"fat":number,"confidence":"high"|"medium"|"low"}],"note":"one short Arabic sentence about the main assumptions"}
 If there is no food, return {"items":[],"note":"short Arabic explanation"}.`;
+const REF='Reference values per 100 g (kcal, protein, carbs, fat): '+FOODS.map(r=>`${r[0]} ${r[1]}/${r[2]}/${r[3]}/${r[4]}`).join('; ');
 async function analyze(id,text,blob){
  const out=$('#'+id),started=Date.now();aiItems[id]=[];
  out.innerHTML=`<div class="spin"><i></i><span>جارٍ التحليل… <b class="sec2">0</b> ث</span></div>`;
  const iv=setInterval(()=>{const s=out.querySelector('.sec2');if(s)s.textContent=Math.round((Date.now()-started)/1000)},1000);
- const input=PROMPT+(blob?'\nThe meal is in the attached photo.':'')+(text?'\nUser description / notes: '+text:'');
+ const input=PROMPT+'\n'+REF+(blob?'\nThe meal is in the attached photo.':'')+(text?'\nUser description / notes: '+text:'');
  try{
-  const v=await callClaude(input,blob);
+  const v=await callAI(input,blob);
   const items=(Array.isArray(v&&v.items)?v.items:[]).map(x=>({name:String(x.name||'طعام').slice(0,60),bg:Math.max(num(x.grams),0),bk:Math.max(num(x.kcal),0),bp:Math.max(num(x.protein),0),bc:Math.max(num(x.carbs),0),bf:Math.max(num(x.fat),0),conf:String(x.confidence||''),on:true})).filter(x=>x.bk>0||x.bg>0);
-  items.forEach(x=>x.g=x.bg);aiItems[id]=items;renderAI(id,typeof v.note==='string'?v.note:'');
+  items.forEach(x=>{x.g=x.bg;const mk=4*x.bp+4*x.bc+9*x.bf;if(mk>0&&Math.abs(mk-x.bk)/mk>0.2)x.bk=mk});aiItems[id]=items;renderAI(id,typeof v.note==='string'?v.note:'');
  }catch(e){
   const st=e&&e.status,m=String(e&&e.message||'');
-  out.innerHTML=`<p class="err">${st===401?'مفتاح API غير صحيح. راجعه في صفحة «ملفي».':/credit|balance|billing/i.test(m)?'رصيد حسابك في Anthropic لا يكفي. أضف رصيدًا من platform.claude.com.':st===429?'طلبات كثيرة في وقت قصير. انتظر دقيقة ثم أعد المحاولة.':e&&e.code==='refusal'?'تعذّر تحليل هذا الطلب. جرّب صورة أو وصفًا آخر.':!navigator.onLine?'لا يوجد اتصال بالإنترنت. التحليل يحتاج اتصالًا، والبحث يعمل بدونه.':'تعذّر التحليل. حاول مرة أخرى أو استخدم البحث.'}</p>`;
+  out.innerHTML=`<p class="err">${st===401||/API key|API_KEY/i.test(m)?'مفتاح API غير صحيح. راجعه في صفحة «ملفي».':e&&e.gemini&&st===429?'انتهى الحد المجاني من Gemini لهذا اليوم أو الدقيقة. حاول بعد قليل أو غدًا.':st===403?'المفتاح لا يملك صلاحية لهذه الخدمة. أنشئ مفتاحًا جديدًا من aistudio.google.com/apikey.':/credit|balance|billing/i.test(m)?'رصيد حسابك في Anthropic لا يكفي. أضف رصيدًا من platform.claude.com.':st===429?'طلبات كثيرة في وقت قصير. انتظر دقيقة ثم أعد المحاولة.':e&&e.code==='refusal'?'تعذّر تحليل هذا الطلب. جرّب صورة أو وصفًا آخر.':!navigator.onLine?'لا يوجد اتصال بالإنترنت. التحليل يحتاج اتصالًا، والبحث يعمل بدونه.':'تعذّر التحليل. حاول مرة أخرى أو استخدم البحث.'}</p>`;
  }finally{clearInterval(iv)}
 }
 const sc=x=>x.bg>0?x.g/x.bg:1;
@@ -570,7 +656,7 @@ const iv=x=>{const k=sc(x);return{kcal:x.bk*k,p:x.bp*k,c:x.bc*k,f:x.bf*k}};
 function renderAI(id,note){
  const it=aiItems[id],out=$('#'+id);
  if(!it.length){out.innerHTML=`<p class="note">${esc(note||'لم نتعرّف على طعام. جرّب صورة أوضح أو اكتب الوصف.')}</p>`;return}
- out.innerHTML=`<div>${it.map((x,i)=>{const v=iv(x);return `<div class="ai-row${x.on?'':' off'}" data-i="${i}"><input type="checkbox" ${x.on?'checked':''} data-k="on" aria-label="تضمين"><input value="${esc(x.name)}" data-k="name" aria-label="الاسم"><label class="g"><input type="number" inputmode="decimal" min="0" value="${Math.round(x.g)}" data-k="g" aria-label="الوزن بالغرام">غ</label><b>${fmt(v.kcal)} سعرة</b><small>ب ${fmt(v.p)} · ك ${fmt(v.c)} · د ${fmt(v.f)}${x.conf==='low'?'<span class="tag">تقدير تقريبي</span>':''}</small></div>`}).join('')}</div>
+ out.innerHTML=`<div>${it.map((x,i)=>{const v=iv(x);return `<div class="ai-row${x.on?'':' off'}" data-i="${i}"><input type="checkbox" ${x.on?'checked':''} data-k="on" aria-label="تضمين"><input value="${esc(x.name)}" data-k="name" aria-label="الاسم"><label class="g"><input type="number" inputmode="decimal" min="0" value="${Math.round(x.g)}" data-k="g" aria-label="الوزن بالغرام">غ</label><b>${fmt(v.kcal)} سعرة</b><small>ب ${fmt(v.p)} · ك ${fmt(v.c)} · د ${fmt(v.f)}${x.conf==='low'?'<span class="tag">تقدير تقريبي</span>':''}</small><details class="mx"><summary>تعديل القيم يدويًا</summary><div class="f4"><label>سعرات<input type="number" inputmode="decimal" min="0" data-k="mk" value="${Math.round(v.kcal)}"></label><label>بروتين<input type="number" inputmode="decimal" min="0" step="0.1" data-k="mp" value="${r1(v.p)}"></label><label>كارب<input type="number" inputmode="decimal" min="0" step="0.1" data-k="mc" value="${r1(v.c)}"></label><label>دهون<input type="number" inputmode="decimal" min="0" step="0.1" data-k="mf" value="${r1(v.f)}"></label></div></details></div>`}).join('')}</div>
  ${note?`<p class="note">${esc(note)}</p>`:''}<div class="sum"><div><span class="k" data-tot>0</span> سعرة إجمالًا</div><div class="m3" data-m3></div></div>
  <p class="small">عدّل الوزن إن كان تقدير الكمية مختلفًا، فتُعاد الحسبة تلقائيًا.</p><button class="btn" data-addai="${id}">أضف إلى الوجبة</button>`;
  totAI(id);
@@ -579,7 +665,11 @@ function totAI(id){const out=$('#'+id),t=aiItems[id].filter(x=>x.on).map(iv).red
 for(const id of['ai1','ai2']){
  const out=$('#'+id);
  out.addEventListener('input',e=>{const r=e.target.closest('.ai-row');if(!r)return;const x=aiItems[id][+r.dataset.i],k=e.target.dataset.k;
-  if(k==='on'){x.on=e.target.checked;r.classList.toggle('off',!x.on)}else if(k==='name')x.name=e.target.value;else if(k==='g'){x.g=num(e.target.value);const v=iv(x);r.querySelector('b').textContent=fmt(v.kcal)+' سعرة';r.querySelector('small').firstChild.textContent=`ب ${fmt(v.p)} · ك ${fmt(v.c)} · د ${fmt(v.f)}`}
+  const upd=skip=>{const v=iv(x);r.querySelector('b').textContent=fmt(v.kcal)+' سعرة';r.querySelector('small').firstChild.textContent=`ب ${fmt(v.p)} · ك ${fmt(v.c)} · د ${fmt(v.f)}`;
+   for(const[kk,val]of[['mk',Math.round(v.kcal)],['mp',r1(v.p)],['mc',r1(v.c)],['mf',r1(v.f)]])if(kk!==skip)r.querySelector(`[data-k="${kk}"]`).value=val};
+  const MB={mk:'bk',mp:'bp',mc:'bc',mf:'bf'};
+  if(k==='on'){x.on=e.target.checked;r.classList.toggle('off',!x.on)}else if(k==='name')x.name=e.target.value;else if(k==='g'){x.g=num(e.target.value);upd()}
+  else if(MB[k]){const f=sc(x)||1;x[MB[k]]=num(e.target.value)/f;if(k!=='mk')x.bk=4*x.bp+4*x.bc+9*x.bf;upd(k)}
   totAI(id)});
  out.addEventListener('click',e=>{if(!e.target.closest('[data-addai]'))return;const list=aiItems[id].filter(x=>x.on).map(x=>({name:x.name,g:x.g,...iv(x),src:'ai'}));if(!list.length)return;aiItems[id]=[];out.innerHTML='';if(id==='ai2')$('#desc').value='';else clearPhoto();addEntries(list,$('#mealSel').value)});
 }
@@ -632,13 +722,15 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 $('#prev').onclick=()=>{cur=shift(cur,-1);renderToday()};
 $('#next').onclick=()=>{if(cur<today()){cur=shift(cur,1);renderToday()}};
 $('#pForm').addEventListener('input',calcProfile);
+$('#pSplit').addEventListener('change',()=>{const cu=$('#pSplit').value==='cu';$('#cuBox').hidden=!cu;if(cu&&!$('#pMp').value&&!$('#pMc').value&&!$('#pMf').value){const T=targets({...readProfile(),split:'bal'});$('#pMp').value=Math.round(T.p);$('#pMc').value=Math.round(T.c);$('#pMf').value=Math.round(T.f)}calcProfile()});
 $('#pForm').addEventListener('submit',e=>{e.preventDefault();const p=readProfile(),wChanged=p.w!==S.p.w||!S.p.set;S.p={...p,set:true};
  if(wChanged){const d=today();S.weights=[...S.weights.filter(x=>x.d!==d),{d,kg:r1(p.w)}]}save('meta');toast('حُفظ هدفك: '+fmt(targets().kcal)+' سعرة يوميًا');go('today')});
 $('#wForm').addEventListener('submit',e=>{e.preventDefault();const kg=r1(num($('#wIn').value));if(!(kg>20))return;const d=today();S.weights=[...S.weights.filter(x=>x.d!==d),{d,kg}];S.p.w=kg;save('meta');renderHistory();toast('سُجّل وزنك: '+kg+' كغ')});
 $('#expData').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='mizan-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('نُزّلت النسخة الاحتياطية')};
 $('#impData').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!j||typeof j!=='object'||!j.p||!j.days)throw 0;const old=S;S={p:{...DEF,...j.p},days:j.days||{},weights:j.weights||[],custom:j.custom||[],recent:j.recent||[]};save();render();toast('استُرجعت بياناتك',()=>{S=old;save();render()})}catch(err){toast('الملف ليس نسخة صالحة من ميزان')}});
-function keyUI(){$('#keyTxt').textContent=apiKey?'التحليل بالصورة والوصف مفعّل على هذا الجهاز.':'غير مفعّل. أضف مفتاحك لتفعيل التصوير والوصف.';$('#keyIn').value='';$('#keyIn').placeholder=apiKey?'••••'+apiKey.slice(-4):'sk-ant-...';aiAvail()}
-$('#keySave').onclick=()=>{const k=$('#keyIn').value.trim();if(!/^sk-ant-/.test(k)){toast('المفتاح يبدأ بـ sk-ant-');return}apiKey=k;try{localStorage.setItem(KEY,k)}catch(e){}keyUI();toast('حُفظ المفتاح')};
+const prov=()=>/^sk-ant-/.test(apiKey)?'anthropic':apiKey?'gemini':'';
+function keyUI(){$('#keyTxt').textContent=apiKey?(prov()==='gemini'?'مفعّل عبر Google Gemini على هذا الجهاز.':'مفعّل عبر Anthropic Claude على هذا الجهاز.'):'غير مفعّل. أضف مفتاحك لتفعيل التصوير والوصف.';$('#keyIn').value='';$('#keyIn').placeholder=apiKey?'••••'+apiKey.slice(-4):'sk-ant-...';aiAvail()}
+$('#keySave').onclick=()=>{const k=$('#keyIn').value.trim();if(!/^(sk-ant-|AIza)/.test(k)){toast('المفتاح يبدأ بـ AIza (Gemini) أو sk-ant- (Anthropic)');return}apiKey=k;try{localStorage.removeItem('mizan.gm')}catch(e){}try{localStorage.setItem(KEY,k)}catch(e){}keyUI();toast('حُفظ المفتاح')};
 $('#keyDel').onclick=()=>{apiKey='';try{localStorage.removeItem(KEY)}catch(e){}keyUI();toast('حُذف المفتاح')};
 keyUI();
 setInterval(()=>{if(view==='today'&&$('#dLbl').textContent!==dayLabel(cur))renderToday()},60000);
