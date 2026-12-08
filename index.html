@@ -186,8 +186,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box
 .spin i{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:r 0.8s linear infinite}
 @keyframes r{to{transform:rotate(1turn)}}
 .err{color:var(--over);font-size:14px;margin:0}
-.toast{position:fixed;z-index:40;inset:auto 16px 90px;max-width:440px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;transform:translateY(160%);transition:transform .3s}
-.toast.show{transform:none}
+.toast{position:fixed;z-index:40;inset:auto 16px 90px;max-width:440px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;transform:translateY(20px);opacity:0;visibility:hidden;pointer-events:none;transition:transform .3s,opacity .3s,visibility 0s .3s}
+.toast.show{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .3s,opacity .3s}
 .toast span{flex:1}.toast button{border:0;background:none;color:var(--acc);font-weight:700;min-height:40px}
 .small{font-size:13px;color:var(--mut)}
 [hidden]{display:none!important}
@@ -506,6 +506,7 @@ function go(v){view=v;$$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);$$('.tab[da
 /* ---------- toast ---------- */
 let tT,undoFn=null;
 function toast(msg,undo){$('#tMsg').textContent=msg;undoFn=undo||null;$('#tUndo').hidden=!undo;$('#toast').classList.add('show');clearTimeout(tT);tT=setTimeout(()=>$('#toast').classList.remove('show'),undo?6000:2500)}
+$('#toast').addEventListener('click',e=>{if(e.target.id!=='tUndo'){clearTimeout(tT);$('#toast').classList.remove('show')}});
 $('#tUndo').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('#toast').classList.remove('show')};
 
 /* ---------- entries ---------- */
