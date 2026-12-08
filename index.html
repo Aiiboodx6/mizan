@@ -730,7 +730,7 @@ $('#expData').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(
 $('#impData').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!j||typeof j!=='object'||!j.p||!j.days)throw 0;const old=S;S={p:{...DEF,...j.p},days:j.days||{},weights:j.weights||[],custom:j.custom||[],recent:j.recent||[]};save();render();toast('استُرجعت بياناتك',()=>{S=old;save();render()})}catch(err){toast('الملف ليس نسخة صالحة من ميزان')}});
 const prov=()=>/^sk-ant-/.test(apiKey)?'anthropic':apiKey?'gemini':'';
 function keyUI(){$('#keyTxt').textContent=apiKey?(prov()==='gemini'?'مفعّل عبر Google Gemini على هذا الجهاز.':'مفعّل عبر Anthropic Claude على هذا الجهاز.'):'غير مفعّل. أضف مفتاحك لتفعيل التصوير والوصف.';$('#keyIn').value='';$('#keyIn').placeholder=apiKey?'••••'+apiKey.slice(-4):'sk-ant-...';aiAvail()}
-$('#keySave').onclick=()=>{const k=$('#keyIn').value.trim();if(!/^(sk-ant-|AIza)/.test(k)){toast('المفتاح يبدأ بـ AIza (Gemini) أو sk-ant- (Anthropic)');return}apiKey=k;try{localStorage.removeItem('mizan.gm')}catch(e){}try{localStorage.setItem(KEY,k)}catch(e){}keyUI();toast('حُفظ المفتاح')};
+$('#keySave').onclick=()=>{const k=$('#keyIn').value.replace(/[^A-Za-z0-9_\-.]/g,'');if(k.length<20){toast('المفتاح غير مكتمل. انسخه كاملًا ثم الصقه.');return}apiKey=k;try{localStorage.removeItem('mizan.gm')}catch(e){}try{localStorage.setItem(KEY,k)}catch(e){}keyUI();toast('حُفظ المفتاح')};
 $('#keyDel').onclick=()=>{apiKey='';try{localStorage.removeItem(KEY)}catch(e){}keyUI();toast('حُذف المفتاح')};
 keyUI();
 setInterval(()=>{if(view==='today'&&$('#dLbl').textContent!==dayLabel(cur))renderToday()},60000);
