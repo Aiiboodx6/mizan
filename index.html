@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ميزان السعرات</title>
+<meta name="claude:search" content="تطبيق عربي لحساب السعرات الحرارية وتتبع الوجبات اليومية، يشبه ماي فيتنس بال. تصوّر وجبتك فيقدّر الذكاء الاصطناعي مكوناتها وأوزانها وسعراتها، أو تبحث في قاعدة أطعمة عربية وخليجية، أو تضيف الطعام يدويًا. يعرض حلقة السعرات المتبقية والبروتين والكربوهيدرات والدهون والماء وسجل الأسبوع والوزن.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ميزان">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#12343b">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">
+<style>
+/* VOICE: friendly, clear, encouraging; a daily tool, not a lecture
+   IDEA: a kitchen scale dial — the day's calories weighed against the goal
+   PICTURE: large saffron ring on a deep teal band, remaining calories in its centre
+   COLOUR and TYPE: deep teal field, white ground, saffron accent; macros berry / wheat / blue; Readex Pro + IBM Plex Sans Arabic
+   LAYOUT: app column, hero dial first, then meals; bottom tab bar with a central add button; sheets for adding */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1314);--card:light-dark(#f6f4f1,#192022);--ink:light-dark(#13201f,#eef3f2);--mut:light-dark(#5b6967,#9cabaa);
+--line:light-dark(#e4e0da,#2a3335);--sea:light-dark(#12343b,#0b2a30);--sea2:light-dark(#1d4a52,#143c43);--acc:#f26b1d;--acc2:light-dark(#c9500c,#ff8a47);
+--pro:#e0457b;--carb:#eda21a;--fat:#3d8bfd;--over:#ef4444;--ok:light-dark(#0f7a5f,#3fd1a4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,h3,.disp{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,16px)}
+.hero{background:var(--sea);color:#fff}
+.top{display:flex;align-items:center;gap:12px;padding:14px 0 4px}
+.brand{font:700 22px "Readex Pro",sans-serif;display:flex;align-items:center;gap:8px;margin-inline-end:auto}
+.brand svg{width:28px;height:28px}
+.inst{border:0;background:var(--acc);color:#fff;border-radius:10px;min-height:40px;padding:6px 14px;font-weight:600;font-size:14px}
+.sync{font-size:13px;opacity:.8;display:flex;align-items:center;gap:6px}
+.sync i{width:8px;height:8px;border-radius:50%;background:#9cc}
+.sync.ok i{background:#3fd1a4}.sync.err i{background:var(--over)}
+.dnav{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 0}
+.dnav button{width:44px;height:44px;border-radius:50%;border:0;background:var(--sea2);color:#fff;display:grid;place-items:center}
+.dnav button:disabled{opacity:.35;cursor:default}
+.dnav b{min-width:170px;text-align:center;font:600 17px "Readex Pro",sans-serif}
+.dial{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,4vw,48px);align-items:center;padding:8px 0 28px}
+.ringbox{position:relative;width:min(100%,300px);aspect-ratio:1;justify-self:center}
+.ringbox svg{width:100%;height:100%}
+.ringbox .trk{stroke:rgba(255,255,255,.12)}
+#arc{stroke:var(--acc);transition:stroke-dasharray .7s cubic-bezier(.3,.8,.3,1)}
+#arc.over{stroke:var(--over)}
+.ticks line{stroke:rgba(255,255,255,.35);stroke-width:2}
+.rc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.rc .n{font:700 clamp(40px,9vw,56px)/1 "Readex Pro",sans-serif;font-variant-numeric:tabular-nums}
+.rc small{font-size:14px;opacity:.85}
+.side{display:grid;gap:18px}
+.kv{display:flex;gap:10px}
+.kv div{flex:1;background:var(--sea2);border-radius:14px;padding:10px 14px}
+.kv span{display:block;font-size:13px;opacity:.8}.kv b{font:600 22px "Readex Pro",sans-serif;white-space:nowrap}
+.mac{display:grid;gap:10px}
+.mrow{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.bar{height:10px;border-radius:6px;background:rgba(255,255,255,.13);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;transition:width .6s}
+.mrow em{font-style:normal;white-space:nowrap;opacity:.9;font-variant-numeric:tabular-nums}
+.setup{background:var(--acc);color:#fff;border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+.setup p{margin:0;flex:1 1 220px}
+.setup button{border:0;background:#fff;color:var(--acc2);border-radius:10px;padding:10px 16px;font-weight:600;min-height:44px}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:-22px 0 22px;position:relative}
+.act{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 8px;display:grid;justify-items:center;gap:6px;font-weight:600;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.08);min-height:44px}
+.act svg{width:26px;height:26px;color:var(--acc)}
+.act:hover{border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+.meals{display:grid;gap:14px}
+.card{background:var(--card);border-radius:18px;padding:16px}
+.meal header{display:flex;align-items:center;gap:10px}
+.meal h3{font-size:19px;margin-inline-end:auto}
+.mk{color:var(--mut);font-size:14px;white-space:nowrap}
+.add-s{width:44px;height:44px;border-radius:12px;border:0;background:var(--bg);color:var(--acc2);display:grid;place-items:center}
+.add-s svg{width:22px;height:22px}
+.meal ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:2px}
+.it{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;text-align:start;border:0;background:none;padding:9px 4px;border-top:1px solid var(--line)}
+.it .nm{font-weight:500;overflow-wrap:anywhere}.it .am{grid-row:2;color:var(--mut);font-size:13px}
+.it b{grid-row:1/3;grid-column:2;align-self:center;font:600 17px "Readex Pro",sans-serif;white-space:nowrap}
+.empty{color:var(--mut);font-size:14px;margin:8px 0 0}
+.water h3{font-size:19px;margin-bottom:4px}
+.water p{margin:0 0 12px;color:var(--mut);font-size:14px}
+.cups{display:flex;flex-wrap:wrap;gap:8px}
+.cup{width:44px;height:52px;border:2px solid var(--fat);border-radius:6px 6px 12px 12px;background:none;position:relative;overflow:hidden;padding:0}
+.cup::after{content:"";position:absolute;inset:auto 0 0;height:0;background:var(--fat);transition:height .3s}
+.cup.on::after{height:78%}
+.tip{font-size:14px;color:var(--mut);margin-top:14px}
+.tip b{color:var(--ink)}
+.sec{padding:24px 0}
+.sec h2{font-size:clamp(26px,4vw,34px);margin-bottom:6px}
+.sec .lead{color:var(--mut);margin:0 0 18px}
+.wk{display:grid;gap:8px}
+.wrow{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px;border:0;background:none;padding:4px 0;text-align:start;width:100%}
+.wbar{height:22px;background:var(--card);border-radius:6px;position:relative}
+.wbar i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:6px;background:var(--acc)}
+.wbar i.over{background:var(--over)}
+.wbar s{position:absolute;inset-block:-4px;width:2px;background:var(--ink);opacity:.5}
+.wrow b{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.stats div{background:var(--card);border-radius:14px;padding:12px}
+.stats span{display:block;font-size:13px;color:var(--mut)}.stats b{font:600 24px "Readex Pro",sans-serif;white-space:nowrap}
+.fig{position:relative;min-height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.wlog{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:12px 0}
+.wl{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:2px;font-size:14px}
+.wl li{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:4px 0}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+input,select,textarea{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);width:100%}
+textarea{min-height:88px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.form{display:grid;gap:14px}
+.seg2{display:flex;gap:8px}
+.seg2 label{flex:1;display:block}
+.seg2 input{position:absolute;opacity:0;width:1px;height:1px}
+.seg2 span{display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-size:16px}
+.seg2 input:checked+span{background:var(--sea);color:#fff;border-color:var(--sea)}
+.seg2 input:focus-visible+span{outline:3px solid var(--acc)}
+.btn{border:0;background:var(--acc);color:#fff;border-radius:14px;min-height:50px;padding:10px 20px;font-weight:600;font-size:17px;width:100%}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.btn.danger{background:none;color:var(--over);border:1px solid var(--line)}
+.res-card{background:var(--sea);color:#fff;border-radius:18px;padding:18px;display:grid;gap:10px}
+.res-card .big{font:700 44px/1 "Readex Pro",sans-serif}
+.res-card p{margin:0;opacity:.85;font-size:14px}
+.res-card .kv div{background:var(--sea2)}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+.tabs{position:fixed;inset:auto 0 0;z-index:20;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end}
+.tab{border:0;background:none;display:grid;justify-items:center;gap:2px;padding:8px 2px 10px;font-size:13px;color:var(--mut);min-height:60px}
+.tab svg{width:24px;height:24px}
+.tab.on{color:var(--acc2);font-weight:600}
+.tab.plus span{width:58px;height:58px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;margin-top:-26px;box-shadow:0 8px 20px rgba(242,107,29,.4)}
+.tab.plus svg{width:30px;height:30px}
+.scrim{position:fixed;inset:0;background:rgba(5,15,17,.55);z-index:30}
+.sheet{position:fixed;z-index:31;inset:auto 0 0;max-height:90vh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:16px max(4vw,16px) calc(20px + env(safe-area-inset-bottom));max-width:620px;margin:0 auto;box-shadow:0 -10px 40px rgba(0,0,0,.25);overscroll-behavior:contain}
+@media(min-width:720px){.sheet{inset:5vh 0 auto;border-radius:22px;max-height:90vh}}
+.sh-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sh-top h2{font-size:22px;margin-inline-end:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sh-top select{width:auto;font-weight:600}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);font-size:24px;line-height:1}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-radius:14px;padding:4px;gap:4px;margin-bottom:14px}
+.seg button{border:0;background:none;border-radius:10px;min-height:42px;font-weight:600;font-size:15px;color:var(--mut)}
+.seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.pane{display:grid;gap:12px}
+.res{display:grid}
+.fi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;border:0;background:none;text-align:start;padding:11px 4px;border-bottom:1px solid var(--line);width:100%}
+.fi span{color:var(--mut);font-size:13px;grid-row:2}.fi b{grid-row:1/3;grid-column:2;align-self:center;white-space:nowrap;font-weight:600}
+.rh{font-size:13px;color:var(--mut);margin:6px 0 2px}
+.back{border:0;background:none;color:var(--acc2);font-weight:600;justify-self:start;min-height:44px;padding:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;min-height:40px;padding:4px 16px;font-weight:600}
+.chip:hover{border-color:var(--acc)}
+.sum{background:var(--card);border-radius:16px;padding:14px;display:grid;gap:8px}
+.sum .k{font:700 38px/1 "Readex Pro",sans-serif}
+.m3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:14px}
+.m3 div{border-inline-start:4px solid;padding-inline-start:8px}
+.m3 b{display:block;font-size:17px;white-space:nowrap}
+.drop{display:grid;place-items:center;gap:10px;border:2px dashed var(--line);border-radius:18px;min-height:200px;padding:16px;text-align:center;color:var(--mut);overflow:hidden;position:relative;background:var(--card)}
+.drop img{max-width:100%;max-height:300px;border-radius:12px;display:block}
+.drop.has{border-style:solid;padding:6px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;background:var(--sea);color:#fff;font-weight:600;font-size:16px;cursor:pointer}
+.pick label+label{background:var(--card);color:var(--ink)}
+.pick svg{width:22px;height:22px}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.ai-row{display:grid;grid-template-columns:auto minmax(0,1fr) 6.5em auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ai-row input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)}
+.ai-row .g{display:flex;align-items:center;gap:4px;color:var(--mut)}
+.ai-row .g input{padding:6px 8px;text-align:center}
+.ai-row b{white-space:nowrap;font-weight:600;min-width:4.5em;text-align:left}
+.ai-row small{grid-column:2/-1;color:var(--mut);font-size:13px}
+.ai-row.off{opacity:.45}
+.tag{font-size:12px;background:var(--card);border-radius:6px;padding:1px 6px;margin-inline-start:6px;color:var(--acc2)}
+.note{font-size:14px;color:var(--mut);background:var(--card);border-radius:12px;padding:10px 12px;margin:0}
+.spin{display:flex;align-items:center;gap:10px;color:var(--mut);padding:10px 0}
+.spin i{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:r 0.8s linear infinite}
+@keyframes r{to{transform:rotate(1turn)}}
+.err{color:var(--over);font-size:14px;margin:0}
+.toast{position:fixed;z-index:40;inset:auto 16px 90px;max-width:440px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;transform:translateY(160%);transition:transform .3s}
+.toast.show{transform:none}
+.toast span{flex:1}.toast button{border:0;background:none;color:var(--acc);font-weight:700;min-height:40px}
+.small{font-size:13px;color:var(--mut)}
+[hidden]{display:none!important}
+@media(max-width:860px){.grid,.pgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ .dial{grid-template-columns:minmax(0,1fr);padding-bottom:32px}.ringbox{width:min(78vw,270px)}
+ .acts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .act{grid-template-columns:auto 1fr;justify-items:start;align-items:center;padding:12px}
+ .f3{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stats b{font-size:19px}
+ .ai-row{grid-template-columns:auto minmax(0,1fr) 5.5em}.ai-row b{grid-column:2;text-align:start}
+ .ai-row small{grid-column:2/-1}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="hero">
+ <div class="wrap">
+  <div class="top">
+   <div class="brand"><svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="17" r="12" stroke="#f26b1d" stroke-width="3.5" stroke-dasharray="58 100" transform="rotate(-90 16 17)"/><circle cx="16" cy="17" r="12" stroke="#fff" stroke-opacity=".25" stroke-width="3.5"/><path d="M16 17l5-5" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>ميزان</div>
+   <div class="sync" id="sync"><i></i><span>محفوظ على هذا الجهاز</span></div>
+  </div>
+ </div>
+</div>
+
+<main>
+<section id="v-today" class="view">
+ <div class="hero">
+  <div class="wrap">
+   <div class="dnav"><button id="prev" aria-label="اليوم السابق"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button><b id="dLbl">اليوم</b><button id="next" aria-label="اليوم التالي"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button></div>
+   <div class="dial">
+    <div class="ringbox">
+     <svg viewBox="0 0 200 200" aria-hidden="true">
+      <g class="ticks" id="ticks"></g>
+      <circle class="trk" cx="100" cy="100" r="80" fill="none" stroke-width="16"/>
+      <circle id="arc" cx="100" cy="100" r="80" fill="none" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 600" transform="rotate(-90 100 100)"/>
+     </svg>
+     <div class="rc"><span class="n" id="rem">0</span><small id="remL">سعرة متبقية</small></div>
+    </div>
+    <div class="side">
+     <div class="kv"><div><span>الهدف اليومي</span><b id="goalN">0</b></div><div><span>أكلت</span><b id="eatN">0</b></div></div>
+     <div class="mac" id="macs"></div>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="wrap">
+  <div class="acts">
+   <button class="act" data-open="photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>صوّر وجبتك</button>
+   <button class="act" data-open="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>ابحث عن أكل</button>
+   <button class="act" data-open="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>اكتب وجبتك</button>
+   <button class="act" data-open="manual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>إضافة يدوية</button>
+  </div>
+  <div class="setup" id="setup"><p><b>ابدأ بضبط هدفك.</b> أدخل وزنك وطولك ونشاطك ليحسب ميزان احتياجك اليومي بدقة.</p><button data-go="profile">احسب احتياجي</button></div>
+  <div class="grid">
+   <div class="meals" id="meals"></div>
+   <div class="meals">
+    <div class="card water"><h3>الماء</h3><p id="wTxt">0 من 8 أكواب</p><div class="cups" id="cups"></div></div>
+    <div class="card"><h3 style="font-size:19px">ملخص اليوم</h3><div class="tip" id="tip"></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="v-history" class="view" hidden>
+ <div class="wrap sec">
+  <h2>سجلّك</h2><p class="lead">آخر سبعة أيام مقارنة بهدفك. اضغط على يوم لفتحه.</p>
+  <div class="wk" id="wk"></div>
+  <div class="stats" id="stats"></div>
+  <div class="pgrid">
+   <div class="card"><h3 style="font-size:19px">الوزن</h3>
+    <div class="fig" id="wfig"><svg id="wsvg"></svg></div>
+   </div>
+   <div class="card"><h3 style="font-size:19px">سجّل وزنك</h3>
+    <form class="wlog" id="wForm"><label style="flex:1">الوزن اليوم (كغ)<input id="wIn" type="number" inputmode="decimal" step="0.1" min="20" max="400" required></label><button class="btn" style="width:auto">حفظ</button></form>
+    <ul class="wl" id="wl"></ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="v-profile" class="view" hidden>
+ <div class="wrap sec">
+  <h2>ملفي وهدفي</h2><p class="lead">يُحسب احتياجك بمعادلة ميفلين-سانت جيور، ثم يُضبط حسب نشاطك وهدفك.</p>
+  <div class="pgrid">
+   <form class="form card" id="pForm">
+    <div><label style="margin-bottom:4px">الجنس</label><div class="seg2"><label><input type="radio" name="sex" value="m"><span>ذكر</span></label><label><input type="radio" name="sex" value="f"><span>أنثى</span></label></div></div>
+    <div class="f3"><label>العمر<input id="pAge" type="number" inputmode="numeric" min="12" max="100"></label><label>الطول (سم)<input id="pH" type="number" inputmode="numeric" min="100" max="230"></label><label>الوزن (كغ)<input id="pW" type="number" inputmode="decimal" step="0.1" min="30" max="300"></label></div>
+    <label>مستوى النشاط<select id="pAct"><option value="1.2">قليل الحركة (عمل مكتبي)</option><option value="1.375">نشاط خفيف (رياضة 1–3 أيام)</option><option value="1.55">نشاط متوسط (3–5 أيام)</option><option value="1.725">نشاط عالٍ (6–7 أيام)</option><option value="1.9">رياضي جدًا أو عمل بدني</option></select></label>
+    <label>الهدف<select id="pGoal"><option value="-750">نزول سريع (~0.75 كغ أسبوعيًا)</option><option value="-500">نزول وزن (~0.5 كغ أسبوعيًا)</option><option value="-250">نزول خفيف (~0.25 كغ أسبوعيًا)</option><option value="0">المحافظة على الوزن</option><option value="250">زيادة خفيفة (عضل)</option><option value="500">زيادة وزن (~0.5 كغ أسبوعيًا)</option></select></label>
+    <label>توزيع العناصر<select id="pSplit"><option value="bal">متوازن: بروتين 30٪ · كارب 40٪ · دهون 30٪</option><option value="hp">عالي البروتين: 40٪ · 30٪ · 30٪</option><option value="lc">قليل الكارب: 35٪ · 20٪ · 45٪</option></select></label>
+    <div class="f2"><label>هدف مخصص (اختياري)<input id="pCustom" type="number" inputmode="numeric" min="0" placeholder="اتركه فارغًا"></label><label>أكواب الماء<input id="pWater" type="number" inputmode="numeric" min="1" max="20"></label></div>
+    <button class="btn">حفظ الهدف</button>
+   </form>
+   <div class="meals">
+    <div class="res-card" id="pRes"></div>
+    <div class="card form"><h3 style="font-size:19px">بياناتك</h3><p class="small" id="dataTxt" style="margin:0">بياناتك محفوظة على هذا الجهاز فقط. احفظ نسخة احتياطية بين فترة وأخرى.</p>
+     <button class="btn ghost" id="expData" type="button">تنزيل نسخة احتياطية</button>
+     <label class="btn ghost" style="display:grid;place-items:center;cursor:pointer;color:var(--ink)">استرجاع من نسخة<input type="file" id="impData" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label>
+    </div>
+    <div class="card form"><h3 style="font-size:19px">التحليل بالذكاء الاصطناعي</h3>
+     <p class="small" id="keyTxt" style="margin:0"></p>
+     <label>مفتاح API من Anthropic<input id="keyIn" type="password" autocomplete="off" placeholder="sk-ant-..." dir="ltr"></label>
+     <div class="f2"><button class="btn" id="keySave" type="button">حفظ المفتاح</button><button class="btn ghost" id="keyDel" type="button">حذف المفتاح</button></div>
+     <p class="small" style="margin:0">اختياري. يُحفظ المفتاح على هذا الجهاز فقط ويُرسل إلى Anthropic مباشرة. تحصل عليه من <a href="https://platform.claude.com" target="_blank" rel="noopener">platform.claude.com</a> وتدفع حسب الاستخدام (تقريبًا أقل من ربع ريال للصورة). بدونه يعمل البحث والإضافة اليدوية كاملة.</p>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+
+<nav class="tabs" aria-label="التنقل"><div class="in">
+ <button class="tab on" data-go="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 12l4-4" stroke-linecap="round"/></svg>اليوم</button>
+ <button class="tab" data-open="photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>تصوير</button>
+ <button class="tab plus" data-open="search" aria-label="إضافة طعام"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>
+ <button class="tab" data-go="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>السجل</button>
+ <button class="tab" data-go="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6" stroke-linecap="round"/></svg>ملفي</button>
+</div></nav>
+
+<div class="scrim" id="scrim" hidden></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="إضافة طعام" hidden>
+ <div class="sh-top"><h2>إضافة إلى <select id="mealSel" aria-label="الوجبة"></select></h2><button class="x" data-close aria-label="إغلاق">×</button></div>
+ <div class="seg" id="seg"><button data-t="search">بحث</button><button data-t="photo">تصوير</button><button data-t="text">وصف</button><button data-t="manual">يدوي</button></div>
+ <div class="pane" id="p-search">
+  <input id="q" type="search" placeholder="ابحث: كبسة، بيض، تمر، شاورما…" autocomplete="off">
+  <div class="res" id="res"></div>
+ </div>
+ <div class="pane" id="p-food" hidden>
+  <button class="back" id="fBack" type="button">‹ رجوع للبحث</button>
+  <h3 id="fName" style="font-size:22px"></h3>
+  <div class="f2"><label>الكمية<input id="fQty" type="number" inputmode="decimal" min="0" step="0.25" value="1"></label><label>الوحدة<select id="fUnit"></select></label></div>
+  <div class="chips" id="fChips"><button class="chip" data-q="0.5">½</button><button class="chip" data-q="1">1</button><button class="chip" data-q="1.5">1½</button><button class="chip" data-q="2">2</button><button class="chip" data-q="3">3</button></div>
+  <div class="sum"><div><span class="k" id="fK">0</span> سعرة <span class="small" id="fG"></span></div><div class="m3" id="fM"></div></div>
+  <button class="btn" id="fAdd">أضف إلى الوجبة</button>
+ </div>
+ <div class="pane" id="p-photo" hidden>
+  <div class="drop" id="drop"><img id="prev" alt="صورة الوجبة" hidden><span id="dropTxt">صوّر طبقك من الأعلى وبإضاءة جيدة، ويُفضّل أن تظهر الملعقة أو اليد ليقدّر الحجم بدقة أكبر.</span></div>
+  <div class="pick"><label><input type="file" accept="image/*" capture="environment" id="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>التقط صورة</label><label><input type="file" accept="image/*" id="gal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg>من المعرض</label></div>
+  <input id="pNote" placeholder="ملاحظة اختيارية: صحن كبير، مطبوخ بزيت قليل، بدون صوص…">
+  <button class="btn" id="goPhoto" disabled>حلّل الصورة واحسب السعرات</button>
+  <div id="ai1"></div>
+ </div>
+ <div class="pane" id="p-text" hidden>
+  <textarea id="desc" placeholder="مثال: صحن كبسة دجاج متوسط مع سلطة خضراء وكوب لبن"></textarea>
+  <button class="btn" id="goText">احسب السعرات</button>
+  <div id="ai2"></div>
+ </div>
+ <form class="pane" id="p-manual" hidden>
+  <label>اسم الطعام<input id="mName" placeholder="مثلاً: سلطة البيت" required></label>
+  <div class="f2"><label>السعرات *<input id="mK" type="number" inputmode="decimal" min="0" required></label><label>الوزن بالغرام<input id="mG" type="number" inputmode="decimal" min="0" placeholder="اختياري"></label></div>
+  <div class="f3"><label>بروتين (غ)<input id="mP" type="number" inputmode="decimal" min="0" step="0.1"></label><label>كارب (غ)<input id="mC" type="number" inputmode="decimal" min="0" step="0.1"></label><label>دهون (غ)<input id="mF" type="number" inputmode="decimal" min="0" step="0.1"></label></div>
+  <label style="display:flex;align-items:center;gap:10px;color:var(--ink)"><input id="mSave" type="checkbox" style="width:22px;min-height:22px;accent-color:var(--acc)">احفظه في أطعمتي للبحث لاحقًا</label>
+  <button class="btn">أضف</button>
+ </form>
+</section>
+
+<section class="sheet" id="edit" role="dialog" aria-modal="true" aria-label="تعديل" hidden>
+ <div class="sh-top"><h2 id="eTitle">تعديل</h2><button class="x" data-close aria-label="إغلاق">×</button></div>
+ <form class="form" id="eForm">
+  <label>الاسم<input id="eName" required></label>
+  <div class="f2"><label>الوزن (غ) — يعيد الحساب تلقائيًا<input id="eG" type="number" inputmode="decimal" min="0"></label><label>الوجبة<select id="eMeal"></select></label></div>
+  <div class="f2"><label>السعرات<input id="eK" type="number" inputmode="decimal" min="0"></label><label>بروتين (غ)<input id="eP" type="number" inputmode="decimal" min="0" step="0.1"></label></div>
+  <div class="f2"><label>كارب (غ)<input id="eC" type="number" inputmode="decimal" min="0" step="0.1"></label><label>دهون (غ)<input id="eF" type="number" inputmode="decimal" min="0" step="0.1"></label></div>
+  <button class="btn">حفظ التعديل</button>
+  <button class="btn danger" type="button" id="eDel">حذف من اليوم</button>
+ </form>
+</section>
+
+<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo" hidden>تراجع</button></div>
+
+<script>
+{
+const FOODS=[
+['أرز أبيض مطبوخ',130,2.7,28,.3,'صحن',200],['أرز بسمتي مطبوخ',121,3.5,25,.4,'صحن',200],['كبسة دجاج',165,9,20,5.5,'صحن',350],['كبسة لحم',185,10,19,7.5,'صحن',350],
+['مندي دجاج',170,11,19,5.5,'صحن',400],['مندي لحم',190,11,18,8,'صحن',400],['برياني دجاج',170,8,22,5.5,'صحن',350],['مضغوط دجاج',160,9,19,5,'صحن',350],
+['جريش',110,4,16,3.5,'صحن',300],['مرقوق',95,5,12,3,'صحن',350],['سليق',140,6,18,5,'صحن',300],['هريس',120,7,15,3.5,'صحن',300],['معصوب',230,4,40,7,'صحن',300],['مطبق لحم',280,10,28,14,'حبة',150],
+['خبز عربي (بُر)',275,9,56,1.2,'رغيف',60],['خبز صامولي',270,9,50,3.5,'حبة',70],['خبز توست أبيض',265,9,49,3.2,'شريحة',28],['خبز توست بُر',247,13,41,3.4,'شريحة',30],['تميس',290,8,52,5,'حبة',120],
+['صدر دجاج مشوي',165,31,0,3.6,'قطعة',150],['دجاج مشوي بالجلد',215,25,0,12,'ربع دجاجة',250],['ستربس دجاج مقلي',270,18,15,15,'حصة',150],['شيش طاووق',160,25,2,6,'سيخ',120],
+['لحم غنم مطبوخ',260,25,0,17,'قطعة',150],['لحم بقري مفروم مطبوخ',250,26,0,15,'حصة',120],['ستيك لحم',250,26,0,15,'قطعة',200],['كفتة مشوية',240,17,4,17,'سيخ',80],['كبدة',175,27,5,5,'صحن',150],
+['سمك هامور مشوي',120,24,0,2,'قطعة',180],['سلمون مشوي',208,20,0,13,'قطعة',150],['سمك مقلي',230,20,8,13,'قطعة',180],['تونة معلبة بالماء',116,26,0,1,'علبة',120],['تونة معلبة بالزيت',198,29,0,8,'علبة',120],['روبيان',99,24,0,.3,'حصة',120],
+['بيض مسلوق',155,13,1.1,11,'حبة',50],['بيض مقلي',196,14,.8,15,'حبة',50],['أومليت',154,11,1,12,'حصة',120],['شكشوكة',120,7,5,8,'صحن',250],['فول مدمس',110,7,15,3,'صحن',250],
+['حمص بالطحينة',166,8,14,10,'صحن',150],['متبل باذنجان',120,3,8,9,'صحن',150],['فلافل',333,13,32,18,'حبة',17],['تبولة',120,2,12,7,'صحن',150],['فتوش',110,2,11,7,'صحن',150],
+['سلطة خضراء',20,1,4,.2,'صحن',150],['سلطة سيزر',150,7,7,11,'صحن',200],['ورق عنب',150,3,20,6,'حبة',30],['سمبوسة لحم',260,9,25,14,'حبة',45],['سمبوسة جبن',280,8,26,16,'حبة',40],['كبة مقلية',275,12,20,16,'حبة',40],
+['ساندويتش شاورما دجاج',230,13,22,10,'ساندويتش',250],['ساندويتش شاورما لحم',240,14,20,12,'ساندويتش',250],['ساندويتش فلافل',230,7,30,9,'ساندويتش',200],['برجر لحم',250,13,24,11,'ساندويتش',220],['برجر دجاج',245,12,25,11,'ساندويتش',220],
+['بيتزا مارغريتا',266,11,33,10,'شريحة',110],['بيتزا ببروني',290,12,32,13,'شريحة',110],['بطاطس مقلية',312,3.4,41,15,'حصة وسط',117],['بطاطس مسلوقة',87,1.9,20,.1,'حبة',150],
+['معكرونة مطبوخة',158,5.8,31,.9,'صحن',220],['معكرونة بالصلصة الحمراء',130,5,22,3,'صحن',300],['معكرونة بالبشاميل',190,9,17,10,'قطعة',250],['نودلز سريعة التحضير',460,9,62,20,'كيس',80],
+['مناقيش زعتر',300,7,40,13,'حبة',120],['مناقيش جبن',310,12,33,15,'حبة',140],['فطيرة سبانخ',250,6,30,12,'حبة',100],['كرواسون',406,8,46,21,'حبة',60],
+['شوربة عدس',70,4,10,1.5,'صحن',300],['شوربة خضار',35,1.5,6,.7,'صحن',300],['شوربة شوفان',60,3,8,2,'صحن',300],['عدس مطبوخ',116,9,20,.4,'كوب',200],['حمص مسلوق',164,8.9,27,2.6,'كوب',160],
+['خضار مشكلة مطبوخة',65,2.6,13,.2,'كوب',180],['بروكلي مطبوخ',35,2.4,7,.4,'كوب',150],['ذرة',96,3.4,21,1.5,'كوز',100],
+['تمر',282,2.5,75,.4,'حبة',10],['تمر مجدول',277,1.8,75,.2,'حبة',24],['موز',89,1.1,23,.3,'حبة',118],['تفاح',52,.3,14,.2,'حبة',180],['برتقال',47,.9,12,.1,'حبة',130],
+['عنب',69,.7,18,.2,'كوب',150],['فراولة',32,.7,7.7,.3,'كوب',150],['بطيخ',30,.6,7.6,.2,'شريحة',280],['مانجو',60,.8,15,.4,'حبة',200],['رمان',83,1.7,19,1.2,'كوب',175],
+['أفوكادو',160,2,8.5,15,'نصف حبة',70],['خيار',15,.7,3.6,.1,'حبة',150],['طماطم',18,.9,3.9,.2,'حبة',120],['جزر',41,.9,10,.2,'حبة',60],['زيتون',125,.9,4,12,'حفنة',30],
+['حليب كامل الدسم',61,3.2,4.8,3.3,'كوب',240],['حليب قليل الدسم',47,3.4,5,1.5,'كوب',240],['لبن',45,3,4.5,1.5,'كوب',240],['زبادي كامل الدسم',61,3.5,4.7,3.3,'علبة',170],['زبادي يوناني',97,9,4,5,'علبة',170],
+['لبنة',160,8,5,12,'ملعقة كبيرة',30],['جبنة فيتا',264,14,4,21,'شريحة',30],['جبنة شيدر',403,25,1.3,33,'شريحة',20],['جبن قريش',98,11,3.4,4.3,'نصف كوب',110],['جبنة مثلثات',260,8,5,23,'قطعة',18],
+['زبدة الفول السوداني',588,25,20,50,'ملعقة كبيرة',16],['زيت زيتون',884,0,0,100,'ملعقة كبيرة',13],['زبدة',717,.9,.1,81,'ملعقة صغيرة',5],['عسل',304,.3,82,0,'ملعقة كبيرة',21],['سكر',387,0,100,0,'ملعقة صغيرة',4],['طحينة',595,17,21,54,'ملعقة كبيرة',15],
+['شوفان',389,17,66,7,'نصف كوب',40],['كورن فليكس',357,7.5,84,.4,'كوب',30],['لوز',579,21,22,50,'حفنة',28],['كاجو',553,18,30,44,'حفنة',28],['فستق حلبي',560,20,28,45,'حفنة',28],['جوز',654,15,14,65,'حفنة',28],
+['قهوة عربية',2,.1,.3,0,'فنجان',50],['شاي بدون سكر',1,0,.3,0,'كوب',200],['شاي بالسكر',16,0,4,0,'كوب',200],['شاي كرك',80,2,12,2.5,'كوب',200],['قهوة أمريكانو',1,.1,0,0,'كوب',300],
+['لاتيه',54,3,5,2.5,'كوب',350],['كابتشينو',40,2.2,3.4,2,'كوب',240],['عصير برتقال طبيعي',45,.7,10,.2,'كوب',250],['عصير معلب',50,.2,12,0,'كوب',250],['مشروب غازي',42,0,10.6,0,'علبة',330],['مشروب غازي دايت',0,0,0,0,'علبة',330],
+['بروتين باودر',380,78,8,4,'سكوب',30],['بروتين بار',360,30,35,12,'قطعة',60],
+['لقيمات',380,4,50,18,'حبة',15],['كنافة',380,7,45,20,'قطعة',120],['بسبوسة',350,4,55,13,'قطعة',70],['أرز بالحليب',130,3.5,22,3,'كوب',200],['شوكولاتة بالحليب',535,7.7,59,30,'لوح صغير',45],
+['شيبس',536,7,53,35,'كيس صغير',28],['بسكويت دايجستف',470,7,63,21,'حبة',15],['كيك',350,5,50,15,'شريحة',80],['آيس كريم',207,3.5,24,11,'كوب صغير',100],['دونات',452,5,51,25,'حبة',60]];
+const MEALS=[{k:'b',n:'الفطور'},{k:'l',n:'الغداء'},{k:'d',n:'العشاء'},{k:'s',n:'سناكات'}];
+const SPL={bal:[.3,.4,.3],hp:[.4,.3,.3],lc:[.35,.2,.45]};
+const DEF={sex:'m',age:30,h:170,w:75,act:1.375,goal:-500,split:'bal',custom:0,water:8,set:false};
+const LS='mizan.v1';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫','.'));return isFinite(n)?n:0};
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const r1=n=>Math.round(n*10)/10;
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pkey=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>dkey(new Date());
+const shift=(k,n)=>{const d=pkey(k);d.setDate(d.getDate()+n);return dkey(d)};
+const LOC='ar-u-nu-latn-ca-gregory';
+const dayLabel=k=>k===today()?'اليوم':k===shift(today(),-1)?'أمس':pkey(k).toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'});
+const norm=s=>String(s).toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const defMeal=()=>{const h=new Date().getHours();return h<11?'b':h<17?'l':h<21?'d':'s'};
+
+let S={p:{...DEF},days:{},weights:[],custom:[],recent:[]};
+try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j)S={...S,...j,p:{...DEF,...j.p}}}catch(e){}
+let cur=today(),view='today';
+
+/* ---------- storage: localStorage always, account db when available ---------- */
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('تعذّر الحفظ: مساحة التخزين ممتلئة')}}
+
+/* ---------- calculations ---------- */
+function targets(p=S.p){
+ const bmr=10*p.w+6.25*p.h-5*p.age+(p.sex==='m'?5:-161),tdee=bmr*p.act;
+ const kcal=p.custom>0?p.custom:Math.max(p.sex==='m'?1500:1200,tdee+ +p.goal);const sp=SPL[p.split]||SPL.bal;
+ return{bmr,tdee,kcal,p:kcal*sp[0]/4,c:kcal*sp[1]/4,f:kcal*sp[2]/9};
+}
+const sum=es=>es.reduce((a,e)=>({kcal:a.kcal+e.kcal,p:a.p+e.p,c:a.c+e.c,f:a.f+e.f}),{kcal:0,p:0,c:0,f:0});
+const dayOf=k=>S.days[k]||{e:[],w:0};
+const dayW=k=>S.days[k]||(S.days[k]={e:[],w:0});
+
+/* ---------- render ---------- */
+(()=>{let h='';for(let i=0;i<40;i++){const a=i/40*2*Math.PI,l=i%5?4:8;h+=`<line x1="${100+97*Math.sin(a)}" y1="${100-97*Math.cos(a)}" x2="${100+(97-l)*Math.sin(a)}" y2="${100-(97-l)*Math.cos(a)}"/>`}$('#ticks').innerHTML=h})();
+function renderToday(){
+ const T=targets(),d=dayOf(cur),t=sum(d.e),C=2*Math.PI*80,over=t.kcal>T.kcal;
+ $('#dLbl').textContent=dayLabel(cur);$('#next').disabled=cur>=today();
+ $('#arc').setAttribute('stroke-dasharray',`${C*Math.min(t.kcal/T.kcal,1)} ${C}`);$('#arc').classList.toggle('over',over);
+ $('#rem').textContent=fmt(Math.abs(T.kcal-t.kcal));$('#remL').textContent=over?'سعرة فوق هدفك':'سعرة متبقية';
+ $('#goalN').textContent=fmt(T.kcal);$('#eatN').textContent=fmt(t.kcal);
+ $('#macs').innerHTML=[['بروتين',t.p,T.p,'var(--pro)'],['كربوهيدرات',t.c,T.c,'var(--carb)'],['دهون',t.f,T.f,'var(--fat)']].map(([n,v,g,c])=>`<div class="mrow"><span>${n}</span><div class="bar"><i style="width:${Math.min(v/g*100,100)}%;background:${c}"></i></div><em>${fmt(v)} / ${fmt(g)} غ</em></div>`).join('');
+ $('#setup').hidden=!!S.p.set;
+ $('#meals').innerHTML=MEALS.map(m=>{const es=d.e.filter(x=>x.meal===m.k),k=es.reduce((a,x)=>a+x.kcal,0);
+  return `<article class="card meal"><header><h3>${m.n}</h3><span class="mk">${fmt(k)} سعرة</span><button class="add-s" data-add="${m.k}" aria-label="أضف إلى ${m.n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></header>${es.length?`<ul>${es.map(x=>`<li><button class="it" data-ed="${esc(x.id)}"><span class="nm">${esc(x.name)}</span><span class="am">${x.g?fmt(x.g)+' غ · ':''}ب ${fmt(x.p)} · ك ${fmt(x.c)} · د ${fmt(x.f)}${x.src==='ai'?' · تقدير ذكي':''}</span><b>${fmt(x.kcal)}</b></button></li>`).join('')}</ul>`:`<p class="empty">لم تُسجّل شيئًا بعد — اضغط + للإضافة.</p>`}</article>`}).join('');
+ const w=d.w||0,W=S.p.water||8;$('#wTxt').textContent=`${w} من ${W} أكواب (${r1(w*.25)} لتر)`;
+ $('#cups').innerHTML=Array.from({length:W},(_,i)=>`<button class="cup${i<w?' on':''}" data-cup="${i}" aria-label="كوب ${i+1}" aria-pressed="${i<w}"></button>`).join('');
+ const left=T.kcal-t.kcal,pl=T.p-t.p;
+ $('#tip').innerHTML=!d.e.length?'ابدأ بتسجيل أول وجبة لترى تقدمك هنا.':`سجّلت <b>${d.e.length}</b> صنفًا. ${left>0?`بقي لك <b>${fmt(left)}</b> سعرة`:`تجاوزت هدفك بـ <b>${fmt(-left)}</b> سعرة`}${pl>10?`، وتحتاج <b>${fmt(pl)} غ</b> بروتين إضافية — جرّب صدر دجاج أو زبادي يوناني.`:'، وحققت هدف البروتين.'}`;
+}
+function renderHistory(){
+ const T=targets(),t0=today(),days=Array.from({length:7},(_,i)=>shift(t0,i-6)).reverse();
+ const vals=days.map(k=>sum(dayOf(k).e)),mx=Math.max(T.kcal*1.25,...vals.map(v=>v.kcal));
+ $('#wk').innerHTML=days.map((k,i)=>{const v=vals[i].kcal;return `<button class="wrow" data-day="${k}"><span>${i===0?'اليوم':i===1?'أمس':pkey(k).toLocaleDateString(LOC,{weekday:'long'})}</span><div class="wbar"><i class="${v>T.kcal?'over':''}" style="width:${v/mx*100}%"></i><s style="inset-inline-start:${T.kcal/mx*100}%"></s></div><b>${v?fmt(v):'—'}</b></button>`}).join('');
+ const lg=vals.filter(v=>v.kcal>0),avg=lg.length?lg.reduce((a,v)=>a+v.kcal,0)/lg.length:0,ap=lg.length?lg.reduce((a,v)=>a+v.p,0)/lg.length:0,ok=lg.filter(v=>v.kcal<=T.kcal*1.05).length;
+ $('#stats').innerHTML=`<div><span>متوسط السعرات</span><b>${lg.length?fmt(avg):'—'}</b></div><div><span>متوسط البروتين</span><b>${lg.length?fmt(ap)+' غ':'—'}</b></div><div><span>أيام ضمن الهدف</span><b>${ok} / ${lg.length}</b></div>`;
+ const ws=[...S.weights].sort((a,b)=>a.d<b.d?-1:1);
+ $('#wl').innerHTML=ws.slice(-8).reverse().map(x=>`<li><span>${esc(pkey(x.d).toLocaleDateString(LOC,{day:'numeric',month:'long'}))}</span><b>${esc(x.kg)} كغ</b><button class="x" style="width:36px;height:36px;font-size:18px" data-wdel="${esc(x.d)}" aria-label="حذف">×</button></li>`).join('')||'<li class="small">لا توجد قراءات بعد.</li>';
+ if(!$('#wIn').value)$('#wIn').value=ws.length?ws[ws.length-1].kg:S.p.w;
+ drawW();
+}
+function drawW(){
+ const s=$('#wsvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const ws=[...S.weights].sort((a,b)=>a.d<b.d?-1:1).slice(-30);
+ if(ws.length<2){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="14">سجّل وزنك يومين أو أكثر لترى المنحنى</text>`;return}
+ const ks=ws.map(x=>+x.kg),lo=Math.min(...ks)-1,hi=Math.max(...ks)+1,px=36,py=20;
+ const X=i=>W-px-(i/(ws.length-1))*(W-px*2),Y=v=>py+(hi-v)/(hi-lo)*(H-py*2);
+ const pts=ws.map((x,i)=>`${X(i)},${Y(+x.kg)}`).join(' ');
+ s.innerHTML=[hi-1,(hi+lo)/2,lo+1].map(v=>`<line x1="${px}" x2="${W-px}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".12"/><text x="${W-4}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${r1(v)}</text>`).join('')+`<polyline points="${pts}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`+ws.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(+x.kg)}" r="4" fill="var(--acc)"/>`).join('');
+}
+const wro=new ResizeObserver(drawW);wro.observe($('#wfig'));
+function fillProfile(){
+ const p=S.p;$$('[name=sex]').forEach(r=>r.checked=r.value===p.sex);
+ $('#pAge').value=p.age;$('#pH').value=p.h;$('#pW').value=p.w;$('#pAct').value=String(p.act);$('#pGoal').value=String(p.goal);$('#pSplit').value=p.split;$('#pCustom').value=p.custom||'';$('#pWater').value=p.water;
+ calcProfile();
+}
+function readProfile(){return{...S.p,sex:($$('[name=sex]').find(r=>r.checked)||{}).value||'m',age:num($('#pAge').value)||30,h:num($('#pH').value)||170,w:num($('#pW').value)||70,act:num($('#pAct').value),goal:num($('#pGoal').value),split:$('#pSplit').value,custom:num($('#pCustom').value),water:Math.min(20,Math.max(1,Math.round(num($('#pWater').value)||8)))}}
+function calcProfile(){
+ const p=readProfile(),T=targets(p),bmi=p.w/((p.h/100)**2);
+ $('#pRes').innerHTML=`<p>هدفك اليومي</p><div class="big">${fmt(T.kcal)} <span style="font-size:20px">سعرة</span></div><p>الحرق الأساسي ${fmt(T.bmr)} · احتياج الثبات ${fmt(T.tdee)} · مؤشر الكتلة ${r1(bmi)}</p><div class="kv"><div><span>بروتين</span><b>${fmt(T.p)} غ</b></div><div><span>كارب</span><b>${fmt(T.c)} غ</b></div><div><span>دهون</span><b>${fmt(T.f)} غ</b></div></div>`;
+}
+function render(){if(view==='today')renderToday();else if(view==='history')renderHistory();else fillProfile()}
+function go(v){view=v;$$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);$$('.tab[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===v));render();scrollTo({top:0})}
+
+/* ---------- toast ---------- */
+let tT,undoFn=null;
+function toast(msg,undo){$('#tMsg').textContent=msg;undoFn=undo||null;$('#tUndo').hidden=!undo;$('#toast').classList.add('show');clearTimeout(tT);tT=setTimeout(()=>$('#toast').classList.remove('show'),undo?6000:2500)}
+$('#tUndo').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('#toast').classList.remove('show')};
+
+/* ---------- entries ---------- */
+function addEntries(list,meal){
+ const d=dayW(cur),ids=[];
+ for(const x of list){const e={id:uid(),name:String(x.name).slice(0,80)||'طعام',g:r1(x.g||0),kcal:Math.round(x.kcal),p:r1(x.p),c:r1(x.c),f:r1(x.f),meal,src:x.src||'db',t:Date.now()};d.e.push(e);ids.push(e.id)}
+ save('day:'+cur);closeSheet();if(view!=='today')go('today');else renderToday();
+ const k=cur;toast(list.length>1?`أُضيف ${list.length} أصناف`:`أُضيف: ${list[0].name}`,()=>{const dd=dayW(k);dd.e=dd.e.filter(e=>!ids.includes(e.id));save('day:'+k);render()});
+}
+function remember(name){S.recent=[name,...S.recent.filter(n=>n!==name)].slice(0,15);save('meta')}
+
+/* ---------- add sheet ---------- */
+let tab='search',food=null,aiItems={ai1:[],ai2:[]},photo=null;
+$('#mealSel').innerHTML=$('#eMeal').innerHTML=MEALS.map(m=>`<option value="${m.k}">${m.n}</option>`).join('');
+function openSheet(t,meal){$('#mealSel').value=meal||defMeal();$('#scrim').hidden=false;$('#sheet').hidden=false;setTab(t||'search');if(t==='search'||!t)setTimeout(()=>$('#q').focus(),50)}
+function closeSheet(){$('#sheet').hidden=true;$('#edit').hidden=true;$('#scrim').hidden=true}
+function setTab(t){tab=t;$$('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['search','food','photo','text','manual'].forEach(x=>$('#p-'+x).hidden=x!==t);if(t==='search')renderRes();aiAvail()}
+const allFoods=()=>[...S.custom.map(r=>[...r,'mine']),...FOODS];
+function renderRes(){
+ const q=norm($('#q').value),all=allFoods();let h='';
+ const row=r=>`<button class="fi" data-f="${esc(r[0])}"><span class="nm">${esc(r[0])}${r[7]?'<em class="tag">أطعمتي</em>':''}</span><span>${esc(r[5])} (${fmt(r[6])} غ) · ب ${fmt(r[2]*r[6]/100)} · ك ${fmt(r[3]*r[6]/100)} · د ${fmt(r[4]*r[6]/100)}</span><b>${fmt(r[1]*r[6]/100)} سعرة</b></button>`;
+ if(!q){const rec=S.recent.map(n=>all.find(r=>r[0]===n)).filter(Boolean);if(rec.length)h+='<p class="rh">أكلته مؤخرًا</p>'+rec.map(row).join('');h+='<p class="rh">أطعمة شائعة</p>'+all.slice(0,14).map(row).join('')}
+ else{const words=q.split(/\s+/);const m=all.filter(r=>{const n=norm(r[0]);return words.every(w=>n.includes(w))}).sort((a,b)=>norm(a[0]).indexOf(words[0])-norm(b[0]).indexOf(words[0]));
+  h=m.slice(0,40).map(row).join('')||`<p class="note">لم نجد «${esc($('#q').value)}». جرّب <button class="chip" data-tt="text">وصفه للذكاء الاصطناعي</button> أو <button class="chip" data-tt="manual">أضفه يدويًا</button></p>`}
+ $('#res').innerHTML=h;
+}
+$('#q').addEventListener('input',renderRes);
+function openFood(name){food=allFoods().find(r=>r[0]===name);if(!food)return;setTab('food');$('#fName').textContent=food[0];$('#fUnit').innerHTML=`<option value="s">${esc(food[5])} (${fmt(food[6])} غ)</option><option value="g">غرام</option>`;$('#fUnit').value='s';$('#fQty').value=1;calcFood()}
+function foodVals(){const q=num($('#fQty').value),g=$('#fUnit').value==='s'?q*food[6]:q,k=g/100;return{name:food[0],g,kcal:food[1]*k,p:food[2]*k,c:food[3]*k,f:food[4]*k}}
+const m3=v=>`<div style="border-color:var(--pro)">بروتين<b>${r1(v.p)} غ</b></div><div style="border-color:var(--carb)">كارب<b>${r1(v.c)} غ</b></div><div style="border-color:var(--fat)">دهون<b>${r1(v.f)} غ</b></div>`;
+function calcFood(){const v=foodVals();$('#fK').textContent=fmt(v.kcal);$('#fG').textContent=`(${fmt(v.g)} غ)`;$('#fM').innerHTML=m3(v);$('#fAdd').disabled=!(v.g>0)}
+$('#fQty').addEventListener('input',calcFood);
+$('#fUnit').addEventListener('change',()=>{const q=num($('#fQty').value);$('#fQty').value=$('#fUnit').value==='g'?Math.round(q*food[6]):r1(q/food[6]);calcFood()});
+$('#fChips').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;e.preventDefault();$('#fUnit').value='s';$('#fQty').value=b.dataset.q;calcFood()});
+$('#fBack').onclick=()=>setTab('search');
+$('#fAdd').onclick=()=>{remember(food[0]);addEntries([foodVals()],$('#mealSel').value)};
+
+/* manual */
+$('#p-manual').addEventListener('submit',e=>{e.preventDefault();
+ const v={name:$('#mName').value.trim(),kcal:num($('#mK').value),g:num($('#mG').value),p:num($('#mP').value),c:num($('#mC').value),f:num($('#mF').value),src:'manual'};
+ if($('#mSave').checked&&v.name){const g=v.g||100,k=100/g;S.custom=[[v.name,r1(v.kcal*k),r1(v.p*k),r1(v.c*k),r1(v.f*k),'حصة',g],...S.custom.filter(r=>r[0]!==v.name)];remember(v.name)}
+ addEntries([v],$('#mealSel').value);e.target.reset();
+});
+
+/* ---------- AI: photo + text ---------- */
+const KEY='mizan.key';let apiKey='';try{apiKey=localStorage.getItem(KEY)||''}catch(e){}
+let SDK=null;
+const SCHEMA={type:'object',additionalProperties:false,required:['items','note'],properties:{note:{type:'string'},items:{type:'array',items:{type:'object',additionalProperties:false,required:['name','grams','kcal','protein','carbs','fat','confidence'],properties:{name:{type:'string'},grams:{type:'number'},kcal:{type:'number'},protein:{type:'number'},carbs:{type:'number'},fat:{type:'number'},confidence:{type:'string',enum:['high','medium','low']}}}}}};
+const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
+async function callClaude(text,blob){
+ if(!SDK){const m=await import('https://esm.sh/@anthropic-ai/sdk');SDK=m.default||m.Anthropic}
+ const client=new SDK({apiKey,dangerouslyAllowBrowser:true});
+ const content=[];if(blob)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(blob)}});content.push({type:'text',text});
+ const r=await client.beta.messages.create({model:'claude-opus-5-5',max_tokens:16000,betas:['server-side-fallback-2026-07-01'],fallbacks:'default',output_config:{effort:'medium',format:{type:'json_schema',schema:SCHEMA}},messages:[{role:'user',content}]});
+ if(r.stop_reason==='refusal')throw{code:'refusal'};
+ if(r.stop_reason==='max_tokens')throw{code:'cut'};
+ return JSON.parse(r.content.filter(b=>b.type==='text').map(b=>b.text).join(''));
+}
+function aiAvail(){
+ const off=!apiKey;
+ $('#goText').disabled=off;$('#goPhoto').disabled=off||!photo;
+ for(const id of['ai1','ai2']){const el=$('#'+id);if(off){if(!aiItems[id].length)el.innerHTML='<p class="note na">لتفعيل التحليل بالذكاء الاصطناعي أضف مفتاح API من صفحة «ملفي». ويمكنك الآن استخدام البحث والإضافة اليدوية.</p>'}else if(el.querySelector('.note.na'))el.innerHTML=''}
+}
+const PROMPT=`You are an expert clinical dietitian specialised in Arab and Gulf cuisine. Estimate the nutrition of the meal as accurately as possible.
+Rules:
+- List every distinct food and drink separately (rice, meat, salad, sauce, bread, drink...). Count pieces when countable.
+- Estimate the edible cooked weight in grams of each item from visual cues: a dinner plate is ~26 cm, a spoon ~15 cm, a cup ~240 ml, hands and cutlery for scale. If described in text, use typical restaurant portions in Saudi Arabia unless sizes are stated.
+- Include hidden calories: cooking oil, ghee, butter, dressings and sugar in drinks, as part of the item or as their own item when significant.
+- Use standard food composition data (USDA / regional tables). Ensure kcal ≈ 4*protein + 4*carbs + 9*fat.
+- Names must be short Arabic food names.
+Reply with JSON only, no prose: {"items":[{"name":"string","grams":number,"kcal":number,"protein":number,"carbs":number,"fat":number,"confidence":"high"|"medium"|"low"}],"note":"one short Arabic sentence about the main assumptions"}
+If there is no food, return {"items":[],"note":"short Arabic explanation"}.`;
+async function analyze(id,text,blob){
+ const out=$('#'+id),started=Date.now();aiItems[id]=[];
+ out.innerHTML=`<div class="spin"><i></i><span>جارٍ التحليل… <b class="sec2">0</b> ث</span></div>`;
+ const iv=setInterval(()=>{const s=out.querySelector('.sec2');if(s)s.textContent=Math.round((Date.now()-started)/1000)},1000);
+ const input=PROMPT+(blob?'\nThe meal is in the attached photo.':'')+(text?'\nUser description / notes: '+text:'');
+ try{
+  const v=await callClaude(input,blob);
+  const items=(Array.isArray(v&&v.items)?v.items:[]).map(x=>({name:String(x.name||'طعام').slice(0,60),bg:Math.max(num(x.grams),0),bk:Math.max(num(x.kcal),0),bp:Math.max(num(x.protein),0),bc:Math.max(num(x.carbs),0),bf:Math.max(num(x.fat),0),conf:String(x.confidence||''),on:true})).filter(x=>x.bk>0||x.bg>0);
+  items.forEach(x=>x.g=x.bg);aiItems[id]=items;renderAI(id,typeof v.note==='string'?v.note:'');
+ }catch(e){
+  const st=e&&e.status,m=String(e&&e.message||'');
+  out.innerHTML=`<p class="err">${st===401?'مفتاح API غير صحيح. راجعه في صفحة «ملفي».':/credit|balance|billing/i.test(m)?'رصيد حسابك في Anthropic لا يكفي. أضف رصيدًا من platform.claude.com.':st===429?'طلبات كثيرة في وقت قصير. انتظر دقيقة ثم أعد المحاولة.':e&&e.code==='refusal'?'تعذّر تحليل هذا الطلب. جرّب صورة أو وصفًا آخر.':!navigator.onLine?'لا يوجد اتصال بالإنترنت. التحليل يحتاج اتصالًا، والبحث يعمل بدونه.':'تعذّر التحليل. حاول مرة أخرى أو استخدم البحث.'}</p>`;
+ }finally{clearInterval(iv)}
+}
+const sc=x=>x.bg>0?x.g/x.bg:1;
+const iv=x=>{const k=sc(x);return{kcal:x.bk*k,p:x.bp*k,c:x.bc*k,f:x.bf*k}};
+function renderAI(id,note){
+ const it=aiItems[id],out=$('#'+id);
+ if(!it.length){out.innerHTML=`<p class="note">${esc(note||'لم نتعرّف على طعام. جرّب صورة أوضح أو اكتب الوصف.')}</p>`;return}
+ out.innerHTML=`<div>${it.map((x,i)=>{const v=iv(x);return `<div class="ai-row${x.on?'':' off'}" data-i="${i}"><input type="checkbox" ${x.on?'checked':''} data-k="on" aria-label="تضمين"><input value="${esc(x.name)}" data-k="name" aria-label="الاسم"><label class="g"><input type="number" inputmode="decimal" min="0" value="${Math.round(x.g)}" data-k="g" aria-label="الوزن بالغرام">غ</label><b>${fmt(v.kcal)} سعرة</b><small>ب ${fmt(v.p)} · ك ${fmt(v.c)} · د ${fmt(v.f)}${x.conf==='low'?'<span class="tag">تقدير تقريبي</span>':''}</small></div>`}).join('')}</div>
+ ${note?`<p class="note">${esc(note)}</p>`:''}<div class="sum"><div><span class="k" data-tot>0</span> سعرة إجمالًا</div><div class="m3" data-m3></div></div>
+ <p class="small">عدّل الوزن إن كان تقدير الكمية مختلفًا، فتُعاد الحسبة تلقائيًا.</p><button class="btn" data-addai="${id}">أضف إلى الوجبة</button>`;
+ totAI(id);
+}
+function totAI(id){const out=$('#'+id),t=aiItems[id].filter(x=>x.on).map(iv).reduce((a,v)=>({kcal:a.kcal+v.kcal,p:a.p+v.p,c:a.c+v.c,f:a.f+v.f}),{kcal:0,p:0,c:0,f:0});const k=out.querySelector('[data-tot]');if(k){k.textContent=fmt(t.kcal);out.querySelector('[data-m3]').innerHTML=m3(t);out.querySelector('[data-addai]').disabled=!aiItems[id].some(x=>x.on)}}
+for(const id of['ai1','ai2']){
+ const out=$('#'+id);
+ out.addEventListener('input',e=>{const r=e.target.closest('.ai-row');if(!r)return;const x=aiItems[id][+r.dataset.i],k=e.target.dataset.k;
+  if(k==='on'){x.on=e.target.checked;r.classList.toggle('off',!x.on)}else if(k==='name')x.name=e.target.value;else if(k==='g'){x.g=num(e.target.value);const v=iv(x);r.querySelector('b').textContent=fmt(v.kcal)+' سعرة';r.querySelector('small').firstChild.textContent=`ب ${fmt(v.p)} · ك ${fmt(v.c)} · د ${fmt(v.f)}`}
+  totAI(id)});
+ out.addEventListener('click',e=>{if(!e.target.closest('[data-addai]'))return;const list=aiItems[id].filter(x=>x.on).map(x=>({name:x.name,g:x.g,...iv(x),src:'ai'}));if(!list.length)return;aiItems[id]=[];out.innerHTML='';if(id==='ai2')$('#desc').value='';else clearPhoto();addEntries(list,$('#mealSel').value)});
+}
+async function shrink(file){
+ const url=URL.createObjectURL(file);
+ try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  const s=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+ }finally{URL.revokeObjectURL(url)}
+}
+let prevUrl=null;
+function clearPhoto(){photo=null;if(prevUrl)URL.revokeObjectURL(prevUrl);prevUrl=null;$('#prev').hidden=true;$('#dropTxt').hidden=false;$('#drop').classList.remove('has');$('#pNote').value='';aiAvail()}
+async function takeFile(f){
+ if(!f)return;if(!/^image\//.test(f.type)&&!/\.(jpe?g|png|webp|gif|heic)$/i.test(f.name)){toast('الملف ليس صورة');return}
+ try{photo=await shrink(f)}catch(e){photo=null;$('#ai1').innerHTML='<p class="err">تعذّر فتح الصورة. جرّب صيغة JPG أو PNG.</p>';return}
+ if(prevUrl)URL.revokeObjectURL(prevUrl);prevUrl=URL.createObjectURL(photo);$('#prev').src=prevUrl;$('#prev').hidden=false;$('#dropTxt').hidden=true;$('#drop').classList.add('has');aiItems.ai1=[];$('#ai1').innerHTML='';aiAvail();
+}
+for(const id of['cam','gal'])$('#'+id).addEventListener('change',e=>{takeFile(e.target.files[0]);e.target.value=''});
+$('#drop').addEventListener('dragover',e=>e.preventDefault());
+$('#drop').addEventListener('drop',e=>{e.preventDefault();takeFile(e.dataTransfer.files[0])});
+$('#goPhoto').onclick=()=>{if(photo&&apiKey)analyze('ai1',$('#pNote').value.trim(),photo)};
+$('#goText').onclick=()=>{const t=$('#desc').value.trim();if(!t){$('#desc').focus();return}if(apiKey)analyze('ai2',t,null)};
+
+/* ---------- edit entry ---------- */
+let ed=null,edBase=null;
+function openEdit(id){const d=dayOf(cur);ed=d.e.find(e=>e.id===id);if(!ed)return;edBase={...ed};
+ $('#eTitle').textContent=ed.name;$('#eName').value=ed.name;$('#eG').value=ed.g||'';$('#eMeal').value=ed.meal;$('#eK').value=Math.round(ed.kcal);$('#eP').value=ed.p;$('#eC').value=ed.c;$('#eF').value=ed.f;
+ $('#scrim').hidden=false;$('#edit').hidden=false}
+$('#eG').addEventListener('input',()=>{if(!edBase.g)return;const k=num($('#eG').value)/edBase.g;$('#eK').value=Math.round(edBase.kcal*k);$('#eP').value=r1(edBase.p*k);$('#eC').value=r1(edBase.c*k);$('#eF').value=r1(edBase.f*k)});
+$('#eForm').addEventListener('submit',e=>{e.preventDefault();Object.assign(ed,{name:$('#eName').value.trim()||ed.name,g:num($('#eG').value),meal:$('#eMeal').value,kcal:Math.round(num($('#eK').value)),p:r1(num($('#eP').value)),c:r1(num($('#eC').value)),f:r1(num($('#eF').value))});save('day:'+cur);closeSheet();renderToday();toast('حُفظ التعديل')});
+$('#eDel').onclick=()=>{const d=dayW(cur),i=d.e.indexOf(ed),x=ed,k=cur;if(i<0)return;d.e.splice(i,1);save('day:'+k);closeSheet();renderToday();toast('حُذف: '+x.name,()=>{const dd=dayW(k);dd.e.splice(Math.min(i,dd.e.length),0,x);save('day:'+k);render()})};
+
+/* ---------- global events ---------- */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-open],[data-go],[data-add],[data-ed],[data-cup],[data-f],[data-tt],[data-close],[data-day],[data-wdel],#seg button');if(!t)return;
+ if(t.dataset.open){openSheet(t.dataset.open)}
+ else if(t.dataset.go)go(t.dataset.go);
+ else if(t.dataset.add)openSheet('search',t.dataset.add);
+ else if(t.dataset.ed)openEdit(t.dataset.ed);
+ else if(t.dataset.cup!=null){const i=+t.dataset.cup,d=dayW(cur);d.w=d.w===i+1?i:i+1;save('day:'+cur);renderToday()}
+ else if(t.dataset.f)openFood(t.dataset.f);
+ else if(t.dataset.tt){e.preventDefault();if(t.dataset.tt==='text')$('#desc').value=$('#q').value;else $('#mName').value=$('#q').value;setTab(t.dataset.tt)}
+ else if(t.hasAttribute('data-close'))closeSheet();
+ else if(t.dataset.day){cur=t.dataset.day;go('today')}
+ else if(t.dataset.wdel){S.weights=S.weights.filter(x=>x.d!==t.dataset.wdel);save('meta');renderHistory()}
+ else if(t.dataset.t)setTab(t.dataset.t);
+});
+$('#scrim').onclick=closeSheet;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+$('#prev').onclick=()=>{cur=shift(cur,-1);renderToday()};
+$('#next').onclick=()=>{if(cur<today()){cur=shift(cur,1);renderToday()}};
+$('#pForm').addEventListener('input',calcProfile);
+$('#pForm').addEventListener('submit',e=>{e.preventDefault();const p=readProfile(),wChanged=p.w!==S.p.w||!S.p.set;S.p={...p,set:true};
+ if(wChanged){const d=today();S.weights=[...S.weights.filter(x=>x.d!==d),{d,kg:r1(p.w)}]}save('meta');toast('حُفظ هدفك: '+fmt(targets().kcal)+' سعرة يوميًا');go('today')});
+$('#wForm').addEventListener('submit',e=>{e.preventDefault();const kg=r1(num($('#wIn').value));if(!(kg>20))return;const d=today();S.weights=[...S.weights.filter(x=>x.d!==d),{d,kg}];S.p.w=kg;save('meta');renderHistory();toast('سُجّل وزنك: '+kg+' كغ')});
+$('#expData').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='mizan-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('نُزّلت النسخة الاحتياطية')};
+$('#impData').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!j||typeof j!=='object'||!j.p||!j.days)throw 0;const old=S;S={p:{...DEF,...j.p},days:j.days||{},weights:j.weights||[],custom:j.custom||[],recent:j.recent||[]};save();render();toast('استُرجعت بياناتك',()=>{S=old;save();render()})}catch(err){toast('الملف ليس نسخة صالحة من ميزان')}});
+function keyUI(){$('#keyTxt').textContent=apiKey?'التحليل بالصورة والوصف مفعّل على هذا الجهاز.':'غير مفعّل. أضف مفتاحك لتفعيل التصوير والوصف.';$('#keyIn').value='';$('#keyIn').placeholder=apiKey?'••••'+apiKey.slice(-4):'sk-ant-...';aiAvail()}
+$('#keySave').onclick=()=>{const k=$('#keyIn').value.trim();if(!/^sk-ant-/.test(k)){toast('المفتاح يبدأ بـ sk-ant-');return}apiKey=k;try{localStorage.setItem(KEY,k)}catch(e){}keyUI();toast('حُفظ المفتاح')};
+$('#keyDel').onclick=()=>{apiKey='';try{localStorage.removeItem(KEY)}catch(e){}keyUI();toast('حُذف المفتاح')};
+keyUI();
+setInterval(()=>{if(view==='today'&&$('#dLbl').textContent!==dayLabel(cur))renderToday()},60000);
+go('today');
+}
+</script>
+</body>
+</html>
