@@ -130,6 +130,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box
 .res-card .big{font:700 44px/1 "Readex Pro",sans-serif}
 .res-card p{margin:0;opacity:.85;font-size:14px}
 .res-card .kv div{background:var(--sea2)}
+.res-card .btn.ghost{background:rgba(255,255,255,.12);color:#fff}
+.oe{display:grid;gap:10px}.oe label{color:rgba(255,255,255,.85)}.oe input{background:var(--sea2);color:#fff;border-color:rgba(255,255,255,.2);font-weight:600}
+.oe .f3{gap:8px}
 .pgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
 .tabs{position:fixed;inset:auto 0 0;z-index:20;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end}
@@ -233,7 +236,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box
      <div class="rc"><span class="n" id="rem">0</span><small id="remL">سعرة متبقية</small></div>
     </div>
     <div class="side">
-     <div class="kv"><div><span>الهدف اليومي</span><b id="goalN">0</b></div><div><span>أكلت</span><b id="eatN">0</b></div></div>
+     <div class="kv"><div data-go="profile" style="cursor:pointer" title="تعديل الهدف"><span>الهدف اليومي ✎</span><b id="goalN">0</b></div><div><span>أكلت</span><b id="eatN">0</b></div></div>
      <div class="mac" id="macs"></div>
     </div>
    </div>
@@ -283,9 +286,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box
     <div class="f3"><label>العمر<input id="pAge" type="number" inputmode="numeric" min="12" max="100"></label><label>الطول (سم)<input id="pH" type="number" inputmode="numeric" min="100" max="230"></label><label>الوزن (كغ)<input id="pW" type="number" inputmode="decimal" step="0.1" min="30" max="300"></label></div>
     <label>مستوى النشاط<select id="pAct"><option value="1.2">قليل الحركة (عمل مكتبي)</option><option value="1.375">نشاط خفيف (رياضة 1–3 أيام)</option><option value="1.55">نشاط متوسط (3–5 أيام)</option><option value="1.725">نشاط عالٍ (6–7 أيام)</option><option value="1.9">رياضي جدًا أو عمل بدني</option></select></label>
     <label>الهدف<select id="pGoal"><option value="-750">نزول سريع (~0.75 كغ أسبوعيًا)</option><option value="-500">نزول وزن (~0.5 كغ أسبوعيًا)</option><option value="-250">نزول خفيف (~0.25 كغ أسبوعيًا)</option><option value="0">المحافظة على الوزن</option><option value="250">زيادة خفيفة (عضل)</option><option value="500">زيادة وزن (~0.5 كغ أسبوعيًا)</option></select></label>
-    <label>توزيع العناصر<select id="pSplit"><option value="bal">متوازن: بروتين 30٪ · كارب 40٪ · دهون 30٪</option><option value="hp">عالي البروتين: 40٪ · 30٪ · 30٪</option><option value="lc">قليل الكارب: 35٪ · 20٪ · 45٪</option><option value="cu">مخصص: أحدد الجرامات بنفسي</option></select></label>
-    <div class="f3" id="cuBox" hidden><label>بروتين (غ/يوم)<input id="pMp" type="number" inputmode="numeric" min="0"></label><label>كارب (غ/يوم)<input id="pMc" type="number" inputmode="numeric" min="0"></label><label>دهون (غ/يوم)<input id="pMf" type="number" inputmode="numeric" min="0"></label></div>
-    <div class="f2"><label>هدف مخصص (اختياري)<input id="pCustom" type="number" inputmode="numeric" min="0" placeholder="اتركه فارغًا"></label><label>أكواب الماء<input id="pWater" type="number" inputmode="numeric" min="1" max="20"></label></div>
+    <label>توزيع العناصر<select id="pSplit"><option value="bal">متوازن: بروتين 30٪ · كارب 40٪ · دهون 30٪</option><option value="hp">عالي البروتين: 40٪ · 30٪ · 30٪</option><option value="lc">قليل الكارب: 35٪ · 20٪ · 45٪</option><option value="cu">مخصص (عدّلته يدويًا)</option></select></label>
+    <div class="f3" id="cuBox" hidden style="display:none!important"><label>بروتين (غ/يوم)<input id="pMp" type="number" inputmode="numeric" min="0"></label><label>كارب (غ/يوم)<input id="pMc" type="number" inputmode="numeric" min="0"></label><label>دهون (غ/يوم)<input id="pMf" type="number" inputmode="numeric" min="0"></label></div>
+    <div class="f2"><input id="pCustom" type="hidden"><label>أكواب الماء<input id="pWater" type="number" inputmode="numeric" min="1" max="20"></label></div>
     <button class="btn">حفظ الهدف</button>
    </form>
    <div class="meals">
@@ -486,9 +489,17 @@ function fillProfile(){
 }
 function readProfile(){return{...S.p,sex:($$('[name=sex]').find(r=>r.checked)||{}).value||'m',age:num($('#pAge').value)||30,h:num($('#pH').value)||170,w:num($('#pW').value)||70,act:num($('#pAct').value),goal:num($('#pGoal').value),split:$('#pSplit').value,custom:num($('#pCustom').value),mp:num($('#pMp').value),mc:num($('#pMc').value),mf:num($('#pMf').value),water:Math.min(20,Math.max(1,Math.round(num($('#pWater').value)||8)))}}
 function calcProfile(){
- const p=readProfile(),T=targets(p),bmi=p.w/((p.h/100)**2);
- $('#pRes').innerHTML=`<p>هدفك اليومي</p><div class="big">${fmt(T.kcal)} <span style="font-size:20px">سعرة</span></div><p>الحرق الأساسي ${fmt(T.bmr)} · احتياج الثبات ${fmt(T.tdee)} · مؤشر الكتلة ${r1(bmi)}</p><div class="kv"><div><span>بروتين</span><b>${fmt(T.p)} غ</b></div><div><span>كارب</span><b>${fmt(T.c)} غ</b></div><div><span>دهون</span><b>${fmt(T.f)} غ</b></div></div>${T.mk&&p.custom>0&&Math.abs(T.mk-p.custom)>50?`<p>تنبيه: الجرامات التي حددتها تساوي ${fmt(T.mk)} سعرة، وهدفك المخصص ${fmt(p.custom)}.</p>`:''}`;
+ const p=readProfile(),T=targets(p),bmi=p.w/((p.h/100)**2),man=p.split==='cu'||p.custom>0;
+ $('#pRes').innerHTML=`<p>هدفك اليومي${man?' (معدّل يدويًا)':''}</p><div class="big">${fmt(T.kcal)} <span style="font-size:20px">سعرة</span></div><p>الحرق الأساسي ${fmt(T.bmr)} · احتياج الثبات ${fmt(T.tdee)} · مؤشر الكتلة ${r1(bmi)}</p><div class="kv"><div><span>بروتين</span><b>${fmt(T.p)} غ</b></div><div><span>كارب</span><b>${fmt(T.c)} غ</b></div><div><span>دهون</span><b>${fmt(T.f)} غ</b></div></div>
+ <div class="f2"><button class="btn" type="button" id="oOpen">تعديل الهدف يدويًا</button>${man?'<button class="btn ghost" type="button" id="oReset">رجوع للحساب التلقائي</button>':''}</div>
+ <div class="oe" id="oBox" hidden>
+  <label>السعرات اليومية<input id="oK" type="number" inputmode="numeric" min="800" value="${Math.round(T.kcal)}"></label>
+  <div class="f3"><label>بروتين (غ)<input id="oP" type="number" inputmode="numeric" min="0" value="${Math.round(T.p)}"></label><label>كارب (غ)<input id="oC" type="number" inputmode="numeric" min="0" value="${Math.round(T.c)}"></label><label>دهون (غ)<input id="oF" type="number" inputmode="numeric" min="0" value="${Math.round(T.f)}"></label></div>
+  <p id="oHint"></p>
+  <button class="btn" type="button" id="oSave">حفظ هدفي</button>
+ </div>`;
 }
+
 function render(){if(view==='today')renderToday();else if(view==='history')renderHistory();else fillProfile()}
 function go(v){view=v;$$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);$$('.tab[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===v));render();scrollTo({top:0})}
 
@@ -722,6 +733,19 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 $('#prev').onclick=()=>{cur=shift(cur,-1);renderToday()};
 $('#next').onclick=()=>{if(cur<today()){cur=shift(cur,1);renderToday()}};
 $('#pForm').addEventListener('input',calcProfile);
+const oHint=()=>{const mk=4*num($('#oP').value)+4*num($('#oC').value)+9*num($('#oF').value),k=num($('#oK').value);$('#oHint').textContent=Math.abs(mk-k)>30?`مجموع البروتين والكارب والدهون = ${fmt(mk)} سعرة (يختلف عن هدفك ${fmt(k)}).`:'تغيير السعرات يعدّل العناصر بنفس النسبة، وتغيير العناصر يحدّث السعرات.'};
+$('#pRes').addEventListener('click',e=>{
+ if(e.target.id==='oOpen'){$('#oBox').hidden=false;e.target.hidden=true;oHint();$('#oK').focus()}
+ else if(e.target.id==='oReset'){S.p={...readProfile(),custom:0,split:'bal',mp:0,mc:0,mf:0,set:true};save();fillProfile();toast('رجعنا للحساب التلقائي: '+fmt(targets().kcal)+' سعرة')}
+ else if(e.target.id==='oSave'){const k=Math.round(num($('#oK').value)),pp=Math.round(num($('#oP').value)),c=Math.round(num($('#oC').value)),f=Math.round(num($('#oF').value));
+  if(k<800){toast('السعرات أقل من 800، راجع الرقم');return}
+  S.p={...readProfile(),custom:k,split:'cu',mp:pp,mc:c,mf:f,set:true};save();fillProfile();toast('حُفظ هدفك: '+fmt(k)+' سعرة')}
+});
+
+$('#pRes').addEventListener('input',e=>{const id=e.target.id;if(!/^o[KPCF]$/.test(id))return;
+ if(id==='oK'){const k=num($('#oK').value),mk=4*num($('#oP').value)+4*num($('#oC').value)+9*num($('#oF').value);if(mk>0&&k>0){const r=k/mk;for(const x of['oP','oC','oF'])$('#'+x).value=Math.round(num($('#'+x).value)*r)}}
+ else $('#oK').value=Math.round(4*num($('#oP').value)+4*num($('#oC').value)+9*num($('#oF').value));
+ oHint()});
 $('#pSplit').addEventListener('change',()=>{const cu=$('#pSplit').value==='cu';$('#cuBox').hidden=!cu;if(cu&&!$('#pMp').value&&!$('#pMc').value&&!$('#pMf').value){const T=targets({...readProfile(),split:'bal'});$('#pMp').value=Math.round(T.p);$('#pMc').value=Math.round(T.c);$('#pMf').value=Math.round(T.f)}calcProfile()});
 $('#pForm').addEventListener('submit',e=>{e.preventDefault();const p=readProfile(),wChanged=p.w!==S.p.w||!S.p.set;S.p={...p,set:true};
  if(wChanged){const d=today();S.weights=[...S.weights.filter(x=>x.d!==d),{d,kg:r1(p.w)}]}save('meta');toast('حُفظ هدفك: '+fmt(targets().kcal)+' سعرة يوميًا');go('today')});
