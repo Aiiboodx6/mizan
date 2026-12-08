@@ -197,6 +197,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box
 .mx{grid-column:2/-1}.mx summary{cursor:pointer;color:var(--acc2);font-size:13px;min-height:32px;display:flex;align-items:center}
 .f4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:4px}
 .f4 label{font-size:12px}.f4 input{padding:6px;min-height:40px;text-align:center}
+.chat{display:grid;gap:10px;margin:16px 0 8px}
+.msg{max-width:88%;padding:12px 14px;border-radius:18px;white-space:pre-wrap;line-height:1.75;overflow-wrap:anywhere}
+.msg.u{justify-self:start;background:var(--sea);color:#fff;border-end-start-radius:6px}
+.msg.a{justify-self:end;background:var(--card);border-end-end-radius:6px}
+.cin{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;background:var(--bg);padding:8px 0;align-items:end}
+.cin textarea{min-height:50px;max-height:140px;resize:none}.cin .btn{width:auto}
 .prod{display:grid;gap:4px}.prod b{font-size:18px}
 @media(max-width:860px){.grid,.pgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){
@@ -254,7 +260,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box
    <div class="meals" id="meals"></div>
    <div class="meals">
     <div class="card water"><h3>الماء</h3><p id="wTxt">0 من 8 أكواب</p><div class="cups" id="cups"></div></div>
-    <div class="card"><h3 style="font-size:19px">ملخص اليوم</h3><div class="tip" id="tip"></div></div>
+    <div class="card"><h3 style="font-size:19px">ملخص اليوم</h3><div class="tip" id="tip"></div><button class="btn" style="margin-top:14px" data-ask="قيّم يومي حتى الآن وقل لي وش آكل في باقي اليوم.">اسأل المدرب عن يومي</button></div>
    </div>
   </div>
  </div>
@@ -274,6 +280,23 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box
     <ul class="wl" id="wl"></ul>
    </div>
   </div>
+ </div>
+</section>
+
+<section id="v-coach" class="view" hidden>
+ <div class="wrap sec">
+  <h2>مدربك الذكي</h2><p class="lead">يعرف هدفك وأكلك اليوم وأسبوعك، ويعطيك نصائح عملية تساعدك توصل لهدفك.</p>
+  <div class="chips">
+   <button class="chip" data-ask="وش أنسب شي آكله الحين حسب اللي باقي لي من السعرات والبروتين؟">وش آكل الحين؟</button>
+   <button class="chip" data-ask="قيّم يومي حتى الآن: وش زين ووش أحسّن في باقي اليوم؟">قيّم يومي</button>
+   <button class="chip" data-ask="حلّل آخر أسبوع: وش الإيجابيات ووش أحتاج أحسّن؟">كيف أسبوعي؟</button>
+   <button class="chip" data-ask="اقترح لي عشاء عالي البروتين يناسب باقي سعراتي.">عشاء عالي البروتين</button>
+   <button class="chip" data-ask="أنا جوعان بس قربت أخلص سعراتي، وش أسوي؟">أنا جوعان</button>
+   <button class="chip" data-ask="طالع مطعم اليوم، وش أطلب عشان أبقى في هدفي؟">طالع مطعم</button>
+  </div>
+  <div class="chat" id="chat"></div>
+  <form class="cin" id="cForm"><textarea id="cIn" rows="1" placeholder="اسأل مدربك…"></textarea><button class="btn" id="cSend">إرسال</button></form>
+  <button class="back" id="cClear" type="button">مسح المحادثة</button>
  </div>
 </section>
 
@@ -311,7 +334,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box
 
 <nav class="tabs" aria-label="التنقل"><div class="in">
  <button class="tab on" data-go="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 12l4-4" stroke-linecap="round"/></svg>اليوم</button>
- <button class="tab" data-open="photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>تصوير</button>
+ <button class="tab" data-go="coach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5" stroke-linecap="round"/></svg>المدرب</button>
  <button class="tab plus" data-open="search" aria-label="إضافة طعام"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>
  <button class="tab" data-go="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>السجل</button>
  <button class="tab" data-go="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6" stroke-linecap="round"/></svg>ملفي</button>
@@ -500,7 +523,7 @@ function calcProfile(){
  </div>`;
 }
 
-function render(){if(view==='today')renderToday();else if(view==='history')renderHistory();else fillProfile()}
+function render(){if(view==='today')renderToday();else if(view==='history')renderHistory();else if(view==='coach')renderChat();else fillProfile()}
 function go(v){view=v;$$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);$$('.tab[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===v));render();scrollTo({top:0})}
 
 /* ---------- toast ---------- */
@@ -550,6 +573,50 @@ $('#p-manual').addEventListener('submit',e=>{e.preventDefault();
  if($('#mSave').checked&&v.name){const g=v.g||100,k=100/g;S.custom=[[v.name,r1(v.kcal*k),r1(v.p*k),r1(v.c*k),r1(v.f*k),'حصة',g],...S.custom.filter(r=>r[0]!==v.name)];remember(v.name)}
  addEntries([v],$('#mealSel').value);e.target.reset();
 });
+
+/* ---------- coach ---------- */
+const CK='mizan.chat';let CH=[];try{CH=JSON.parse(localStorage.getItem(CK)||'[]')}catch(e){CH=[]}
+let busy=false;
+const COACH_SYS=`أنت "مدرب ميزان"، أخصائي تغذية ومدرب لياقة ودود وعملي. تتكلم بالعربية بلهجة خليجية بيضاء، بإيجاز ووضوح.
+- اعتمد على بيانات المستخدم المرفقة: هدفه وما أكله اليوم وأسبوعه ووزنه، واذكر أرقامًا محددة منها.
+- اقترح أكلات واقعية من المطبخ السعودي والخليجي ومما يتوفر في البقالات والمطاعم هناك، مع كمية تقريبية وسعراتها وبروتينها.
+- كن مشجعًا بدون مبالغة، وصريحًا إذا فيه تجاوز أو نقص.
+- الرد قصير: من 3 إلى 8 أسطر غالبًا، وقوائم قصيرة عند الحاجة. بدون عناوين كبيرة.
+- لا تشخّص أمراضًا ولا تصف أدوية أو مكملات بجرعات. إذا ذكر مرضًا مزمنًا أو حملًا أو رضاعة أو اضطراب أكل، أو كان هدفه أقل من 1200 سعرة للمرأة أو 1500 للرجل، انصحه بلطف بمراجعة طبيب أو أخصائي تغذية.`;
+function coachCtx(){
+ const T=targets(),p=S.p,k0=today(),d=dayOf(k0),t=sum(d.e),now=new Date();
+ const meals=MEALS.map(m=>{const es=d.e.filter(x=>x.meal===m.k);return es.length?m.n+': '+es.map(x=>`${x.name}${x.g?' '+Math.round(x.g)+'غ':''} (${Math.round(x.kcal)} سعرة، ب${Math.round(x.p)} ك${Math.round(x.c)} د${Math.round(x.f)})`).join('، '):''}).filter(Boolean).join('\n')||'لم يسجّل شيئًا بعد';
+ const days=Array.from({length:7},(_,i)=>shift(k0,-i-1)).map(k=>{const v=sum(dayOf(k).e);return v.kcal?`${k}: ${Math.round(v.kcal)} سعرة، ب${Math.round(v.p)} ك${Math.round(v.c)} د${Math.round(v.f)}، ماء ${dayOf(k).w||0}`:`${k}: لم يسجّل`}).join('\n');
+ const ws=[...S.weights].sort((a,b)=>a.d<b.d?-1:1).slice(-8).map(x=>`${x.d}: ${x.kg} كغ`).join('، ')||'لا توجد قراءات';
+ const gl={'-750':'نزول سريع (~0.75 كغ أسبوعيًا)','-500':'نزول وزن (~0.5 كغ أسبوعيًا)','-250':'نزول خفيف','0':'المحافظة على الوزن','250':'زيادة خفيفة','500':'زيادة وزن'}[String(p.goal)]||'';
+ return `بيانات المستخدم: ${p.sex==='m'?'ذكر':'أنثى'}، العمر ${p.age}، الطول ${p.h} سم، الوزن ${p.w} كغ، معامل النشاط ${p.act}، الهدف: ${gl}${p.custom>0?' (عدّل هدفه يدويًا)':''}.
+الهدف اليومي: ${Math.round(T.kcal)} سعرة، بروتين ${Math.round(T.p)} غ، كارب ${Math.round(T.c)} غ، دهون ${Math.round(T.f)} غ، ماء ${p.water} أكواب.
+اليوم ${k0} والساعة الآن ${now.getHours()}:${pad(now.getMinutes())}. أكل حتى الآن ${Math.round(t.kcal)} سعرة، بروتين ${Math.round(t.p)} غ، كارب ${Math.round(t.c)} غ، دهون ${Math.round(t.f)} غ، وشرب ${d.w||0} أكواب ماء. الباقي: ${Math.round(T.kcal-t.kcal)} سعرة و${Math.round(T.p-t.p)} غ بروتين.
+وجبات اليوم:
+${meals}
+آخر ٧ أيام:
+${days}
+الوزن: ${ws}`;
+}
+const mdl=t=>esc(t).replace(/^#{1,4}\s*/gm,'').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^\s*[*-]\s+/gm,'• ');
+function renderChat(){
+ const c=$('#chat');
+ c.innerHTML=(CH.length?'':`<div class="msg a">هلا! أنا مدربك. أشوف هدفك وأكلك اليوم وأسبوعك، واسألني أي شي: وش آكل، كيف أمشي على هدفي، أو وش أطلب من المطعم.</div>`)+CH.map(m=>`<div class="msg ${m.r==='u'?'u':'a'}">${m.r==='u'?esc(m.t):mdl(m.t)}</div>`).join('')+(busy?'<div class="msg a"><span class="spin" style="padding:0"><i></i><span>يكتب…</span></span></div>':'')+(!apiKey?'<p class="note">المدرب يحتاج مفتاح Gemini أو Anthropic. أضفه من صفحة «ملفي».</p>':'');
+ $('#cSend').disabled=busy||!apiKey;
+ requestAnimationFrame(()=>{const l=c.lastElementChild;if(l&&view==='coach')l.scrollIntoView({block:'end',behavior:'smooth'})});
+}
+async function ask(q){
+ q=String(q||'').trim();if(!q||busy)return;
+ if(!apiKey){renderChat();return}
+ CH.push({r:'u',t:q});busy=true;renderChat();
+ try{const a=await chatAI(COACH_SYS+'\n\n'+coachCtx(),CH.slice(-16));CH.push({r:'a',t:String(a).trim()||'…'})}
+ catch(e){CH.pop();toast(aiErr(e));$('#cIn').value=q}
+ finally{busy=false;CH=CH.slice(-30);try{localStorage.setItem(CK,JSON.stringify(CH))}catch(e){}renderChat()}
+}
+$('#cForm').addEventListener('submit',e=>{e.preventDefault();const q=$('#cIn').value;$('#cIn').value='';ask(q)});
+$('#cIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#cForm').requestSubmit()}});
+$('#cClear').onclick=()=>{const old=CH;CH=[];try{localStorage.setItem(CK,'[]')}catch(e){}renderChat();toast('مُسحت المحادثة',()=>{CH=old;try{localStorage.setItem(CK,JSON.stringify(CH))}catch(e){}renderChat()})};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ask]');if(!b)return;e.preventDefault();if(view!=='coach')go('coach');ask(b.dataset.ask)});
 
 /* ---------- barcode ---------- */
 let scanner=null,scanning=false,libP=null;
@@ -605,27 +672,37 @@ async function gModels(){
  if(pinned&&names.includes(pinned))names=[pinned,...names.filter(n=>n!==pinned)];
  return names.slice(0,6);
 }
-async function callGemini(text,blob){
- const parts=[];if(blob)parts.push({inline_data:{mime_type:'image/jpeg',data:await b64(blob)}});parts.push({text});
- const body=JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',responseSchema:GSCHEMA}});
- let last=null;
+async function gemRun(obj){
+ const body=JSON.stringify(obj);let last=null;
  for(const m of await gModels()){
   const r=await fetch(GAPI+m+':generateContent?key='+encodeURIComponent(apiKey),{method:'POST',headers:{'Content-Type':'application/json'},body});
   const j=await r.json().catch(()=>({}));
   if(r.ok){const c=(j.candidates||[])[0];const t=((c&&c.content&&c.content.parts)||[]).filter(x=>!x.thought&&x.text).map(x=>x.text).join('');
    if(!t){last={code:'refusal'};continue}
    try{localStorage.setItem('mizan.gm',m)}catch(e){}
-   return JSON.parse(t)}
+   return t}
   last={status:r.status,message:(j.error&&j.error.message)||'',gemini:true};
   if(r.status===400&&/API key|API_KEY/i.test(last.message))throw last;
   if(r.status===401||r.status===403)throw last;
  }
  throw last||{};
 }
+async function callGemini(text,blob){
+ const parts=[];if(blob)parts.push({inline_data:{mime_type:'image/jpeg',data:await b64(blob)}});parts.push({text});
+ return JSON.parse(await gemRun({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',responseSchema:GSCHEMA}}));
+}
+async function claudeClient(){if(!SDK){const m=await import('https://esm.sh/@anthropic-ai/sdk');SDK=m.default||m.Anthropic}return new SDK({apiKey,dangerouslyAllowBrowser:true})}
+async function chatAI(system,msgs){
+ if(prov()==='gemini')return gemRun({systemInstruction:{parts:[{text:system}]},contents:msgs.map(m=>({role:m.r==='u'?'user':'model',parts:[{text:m.t}]}))});
+ const client=await claudeClient();
+ const r=await client.beta.messages.create({model:'claude-opus-5-5',max_tokens:16000,betas:['server-side-fallback-2026-07-01'],fallbacks:'default',output_config:{effort:'low'},system,messages:msgs.map(m=>({role:m.r==='u'?'user':'assistant',content:m.t}))});
+ if(r.stop_reason==='refusal')throw{code:'refusal'};
+ return r.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+}
+const aiErr=e=>{const st=e&&e.status,m=String(e&&e.message||'');return st===401||/API key|API_KEY/i.test(m)?'مفتاح API غير صحيح. راجعه في صفحة «ملفي».':e&&e.gemini&&st===429?'انتهى الحد المجاني من Gemini لهذا اليوم أو الدقيقة. حاول بعد قليل أو غدًا.':st===403?'المفتاح لا يملك صلاحية لهذه الخدمة. أنشئ مفتاحًا جديدًا من aistudio.google.com/apikey.':/credit|balance|billing/i.test(m)?'رصيد حسابك في Anthropic لا يكفي. أضف رصيدًا من platform.claude.com.':st===429?'طلبات كثيرة في وقت قصير. انتظر دقيقة ثم أعد المحاولة.':e&&e.code==='refusal'?'تعذّر الرد على هذا الطلب. جرّب صياغة أخرى.':!navigator.onLine?'لا يوجد اتصال بالإنترنت.':'تعذّر الاتصال. حاول مرة أخرى.'};
 const callAI=(t,b)=>prov()==='gemini'?callGemini(t,b):callClaude(t,b);
 async function callClaude(text,blob){
- if(!SDK){const m=await import('https://esm.sh/@anthropic-ai/sdk');SDK=m.default||m.Anthropic}
- const client=new SDK({apiKey,dangerouslyAllowBrowser:true});
+ const client=await claudeClient();
  const content=[];if(blob)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(blob)}});content.push({type:'text',text});
  const r=await client.beta.messages.create({model:'claude-opus-5-5',max_tokens:16000,betas:['server-side-fallback-2026-07-01'],fallbacks:'default',output_config:{effort:'medium',format:{type:'json_schema',schema:SCHEMA}},messages:[{role:'user',content}]});
  if(r.stop_reason==='refusal')throw{code:'refusal'};
@@ -754,7 +831,7 @@ $('#wForm').addEventListener('submit',e=>{e.preventDefault();const kg=r1(num($('
 $('#expData').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='mizan-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('نُزّلت النسخة الاحتياطية')};
 $('#impData').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!j||typeof j!=='object'||!j.p||!j.days)throw 0;const old=S;S={p:{...DEF,...j.p},days:j.days||{},weights:j.weights||[],custom:j.custom||[],recent:j.recent||[]};save();render();toast('استُرجعت بياناتك',()=>{S=old;save();render()})}catch(err){toast('الملف ليس نسخة صالحة من ميزان')}});
 const prov=()=>/^sk-ant-/.test(apiKey)?'anthropic':apiKey?'gemini':'';
-function keyUI(){$('#keyTxt').textContent=apiKey?(prov()==='gemini'?'مفعّل عبر Google Gemini على هذا الجهاز.':'مفعّل عبر Anthropic Claude على هذا الجهاز.'):'غير مفعّل. أضف مفتاحك لتفعيل التصوير والوصف.';$('#keyIn').value='';$('#keyIn').placeholder=apiKey?'••••'+apiKey.slice(-4):'sk-ant-...';aiAvail()}
+function keyUI(){if(view==='coach')setTimeout(renderChat);$('#keyTxt').textContent=apiKey?(prov()==='gemini'?'مفعّل عبر Google Gemini على هذا الجهاز.':'مفعّل عبر Anthropic Claude على هذا الجهاز.'):'غير مفعّل. أضف مفتاحك لتفعيل التصوير والوصف.';$('#keyIn').value='';$('#keyIn').placeholder=apiKey?'••••'+apiKey.slice(-4):'sk-ant-...';aiAvail()}
 $('#keySave').onclick=()=>{const k=$('#keyIn').value.replace(/[^A-Za-z0-9_\-.]/g,'');if(k.length<20){toast('المفتاح غير مكتمل. انسخه كاملًا ثم الصقه.');return}apiKey=k;try{localStorage.removeItem('mizan.gm')}catch(e){}try{localStorage.setItem(KEY,k)}catch(e){}keyUI();toast('حُفظ المفتاح')};
 $('#keyDel').onclick=()=>{apiKey='';try{localStorage.removeItem(KEY)}catch(e){}keyUI();toast('حُذف المفتاح')};
 keyUI();
