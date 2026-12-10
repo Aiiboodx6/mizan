@@ -758,32 +758,35 @@ const SCHEMA={type:'object',additionalProperties:false,required:['items','note']
 const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
 const GSCHEMA={type:'OBJECT',properties:{items:{type:'ARRAY',items:{type:'OBJECT',properties:{name:{type:'STRING'},grams:{type:'NUMBER'},kcal:{type:'NUMBER'},protein:{type:'NUMBER'},carbs:{type:'NUMBER'},fat:{type:'NUMBER'},confidence:{type:'STRING',enum:['high','medium','low']}},required:['name','grams','kcal','protein','carbs','fat','confidence']}},note:{type:'STRING'}},required:['items','note']};
 const GAPI='https://generativelanguage.googleapis.com/v1beta/';
-async function gModels(){
- let pinned='';try{pinned=localStorage.getItem('mizan.gm')||''}catch(e){}
- let names=[];
- try{const r=await fetch(GAPI+'models?pageSize=200&key='+encodeURIComponent(apiKey));const j=await r.json();
-  if(!r.ok)throw{status:r.status,message:(j.error&&j.error.message)||''};
-  names=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name).filter(n=>/^models\/gemini-\d/.test(n)&&!/(lite|image|tts|audio|live|embed|thinking-exp|robotics|computer)/i.test(n));
- }catch(e){if(e&&e.status)throw e}
+const lsg=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lss=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const gSkip=()=>{try{const o=JSON.parse(lsg('mizan.gskip')||'{}'),n=Date.now();for(const k in o)if(o[k]<n)delete o[k];return o}catch(e){return{}}};
+const skipModel=(m,ms)=>{const o=gSkip();o[m]=Date.now()+ms;lss('mizan.gskip',JSON.stringify(o))};
+async function gList(){
+ try{const c=JSON.parse(lsg('mizan.gml')||'null');if(c&&c.k===apiKey.slice(-6)&&Date.now()-c.t<864e5)return c.n}catch(e){}
+ const r=await fetch(GAPI+'models?pageSize=200&key='+encodeURIComponent(apiKey));const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw{status:r.status,message:(j.error&&j.error.message)||'',gemini:true};
+ let names=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name).filter(n=>/^models\/gemini-\d/.test(n)&&!/(lite|image|tts|audio|live|embed|thinking-exp|robotics|computer)/i.test(n));
  const ver=n=>parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[])[1]||0);
  const rank=n=>(/-pro/.test(n)?100:/-flash/.test(n)?50:0)+ver(n)*2-(/preview|exp/.test(n)?0.5:0);
- names.sort((a,b)=>rank(b)-rank(a));
- if(!names.length)names=['models/gemini-2.5-pro','models/gemini-2.5-flash'];
- if(pinned&&names.includes(pinned))names=[pinned,...names.filter(n=>n!==pinned)];
- return names.slice(0,6);
+ names.sort((a,b)=>rank(b)-rank(a));if(!names.length)names=['models/gemini-2.5-flash'];
+ lss('mizan.gml',JSON.stringify({k:apiKey.slice(-6),t:Date.now(),n:names}));return names;
 }
 async function gemRun(obj){
- const body=JSON.stringify(obj);let last=null;
- for(const m of await gModels()){
+ const body=JSON.stringify(obj),tried=new Set();let last=null,listed=false;
+ let queue=[];const pin=lsg('mizan.gm');if(pin&&!gSkip()[pin])queue=[pin];
+ for(let guard=0;guard<8;guard++){
+  if(!queue.length){if(listed)break;listed=true;const sk=gSkip();queue=(await gList()).filter(m=>!tried.has(m)&&!sk[m]).slice(0,5);if(!queue.length)break}
+  const m=queue.shift();tried.add(m);
   const r=await fetch(GAPI+m+':generateContent?key='+encodeURIComponent(apiKey),{method:'POST',headers:{'Content-Type':'application/json'},body});
   const j=await r.json().catch(()=>({}));
   if(r.ok){const c=(j.candidates||[])[0];const t=((c&&c.content&&c.content.parts)||[]).filter(x=>!x.thought&&x.text).map(x=>x.text).join('');
    if(!t){last={code:'refusal'};continue}
-   try{localStorage.setItem('mizan.gm',m)}catch(e){}
-   return t}
+   lss('mizan.gm',m);return t}
   last={status:r.status,message:(j.error&&j.error.message)||'',gemini:true};
   if(r.status===400&&/API key|API_KEY/i.test(last.message))throw last;
   if(r.status===401||r.status===403)throw last;
+  if(r.status===429)skipModel(m,6*36e5);else if(r.status===404||r.status===400)skipModel(m,7*864e5);
+  if(m===pin)lss('mizan.gm',null);
  }
  throw last||{};
 }
@@ -932,7 +935,7 @@ $('#expData').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(
 $('#impData').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!j||typeof j!=='object'||!j.p||!j.days)throw 0;const old=S;S={p:{...DEF,...j.p},days:j.days||{},weights:j.weights||[],custom:j.custom||[],recent:j.recent||[],gym:j.gym&&j.gym.log?j.gym:{log:{}}};save();render();toast('استُرجعت بياناتك',()=>{S=old;save();render()})}catch(err){toast('الملف ليس نسخة صالحة من ميزان')}});
 const prov=()=>/^sk-ant-/.test(apiKey)?'anthropic':apiKey?'gemini':'';
 function keyUI(){if(view==='coach')setTimeout(renderChat);$('#keyTxt').textContent=apiKey?(prov()==='gemini'?'مفعّل عبر Google Gemini على هذا الجهاز.':'مفعّل عبر Anthropic Claude على هذا الجهاز.'):'غير مفعّل. أضف مفتاحك لتفعيل التصوير والوصف.';$('#keyIn').value='';$('#keyIn').placeholder=apiKey?'••••'+apiKey.slice(-4):'sk-ant-...';aiAvail()}
-$('#keySave').onclick=()=>{const k=$('#keyIn').value.replace(/[^A-Za-z0-9_\-.]/g,'');if(k.length<20){toast('المفتاح غير مكتمل. انسخه كاملًا ثم الصقه.');return}apiKey=k;try{localStorage.removeItem('mizan.gm')}catch(e){}try{localStorage.setItem(KEY,k)}catch(e){}keyUI();toast('حُفظ المفتاح')};
+$('#keySave').onclick=()=>{const k=$('#keyIn').value.replace(/[^A-Za-z0-9_\-.]/g,'');if(k.length<20){toast('المفتاح غير مكتمل. انسخه كاملًا ثم الصقه.');return}apiKey=k;for(const k of['mizan.gm','mizan.gml','mizan.gskip'])lss(k,null);try{localStorage.setItem(KEY,k)}catch(e){}keyUI();toast('حُفظ المفتاح')};
 $('#keyDel').onclick=()=>{apiKey='';try{localStorage.removeItem(KEY)}catch(e){}keyUI();toast('حُذف المفتاح')};
 keyUI();
 setInterval(()=>{if(view==='today'&&$('#dLbl').textContent!==dayLabel(cur))renderToday()},60000);
